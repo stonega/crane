@@ -3,6 +3,7 @@ import path from "node:path";
 import { siteConfig } from "../config.js";
 
 const cachePath = path.join(siteConfig.paths.cacheDir, "home-gallery.json");
+const dataPath = path.join(siteConfig.paths.dataDir, "home-gallery.json");
 const defaultBaseUrl = "https://pub-68d4e56b495346c097026e9087c01342.r2.dev";
 
 function splitList(value = "") {
@@ -46,14 +47,17 @@ function normalizePhoto(photo, index, baseUrl, prefix) {
 export async function loadGallery(imagePipeline) {
 	let rawPhotos = [];
 
-	try {
-		const cached = await readFile(cachePath, "utf8");
-		const parsed = JSON.parse(cached);
-		if (Array.isArray(parsed.photos) && parsed.photos.length) {
-			rawPhotos = parsed.photos;
+	for (const candidatePath of [cachePath, dataPath]) {
+		try {
+			const cached = await readFile(candidatePath, "utf8");
+			const parsed = JSON.parse(cached);
+			if (Array.isArray(parsed.photos) && parsed.photos.length) {
+				rawPhotos = parsed.photos;
+				break;
+			}
+		} catch {
+			// Try next fallback source.
 		}
-	} catch {
-		// Fall through to environment configuration.
 	}
 
 	if (!rawPhotos.length) {

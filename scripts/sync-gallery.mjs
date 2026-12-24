@@ -8,7 +8,7 @@ loadEnvLocal();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
-const cachePath = path.join(rootDir, ".cache", "home-gallery.json");
+const cachePath = path.join(rootDir, "data", "home-gallery.json");
 const defaultPublicBaseUrl = "https://pub-68d4e56b495346c097026e9087c01342.r2.dev";
 const defaultPrefix = "";
 const imagePattern = /\.(avif|gif|jpe?g|png|webp)$/i;

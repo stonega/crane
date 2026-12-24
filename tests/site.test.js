@@ -61,6 +61,8 @@ test("fixes HTML metadata, bilingual alternates, link previews, and image-compar
 	assert.ok(!homeHtml.includes("Eleventy"));
 	assert.ok(homeHtml.includes('property="og:image" content="https://stonegate.me/img/og.png"'));
 	assert.ok(homeHtml.includes('id="crane-link-previews"'));
+	assert.ok(homeHtml.includes('id="crane-duotone-light"'));
+	assert.ok(homeHtml.includes('class="home-page__gallery"'));
 	assert.ok(!homeHtml.includes('href=""'));
 
 	const kittyHtml = await readFile(path.join(outDir, "posts/kitty-codex-workflow/index.html"), "utf8");
