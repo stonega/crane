@@ -1,18 +1,29 @@
 # Crane
 
-## Personal site
+Stone's personal site (`https://stonegate.me/`), powered by a bespoke zero-framework static site generator written in Node.js ESM.
 
-Building rocket with the crane.
+## Architecture
 
-## Blog translations
+- `src/build.js`: Custom static site build pipeline outputting to `_site/`.
+- `src/dev.js`: Built-in local dev server with file watching and SSE live reload.
+- `src/content/`: Content loader (`zod` validation), Markdown + Shiki dual-theme renderer, `sharp` image optimization pipeline, R2 gallery loader, and build-time link preview metadata extractor.
+- `src/templates/`: Pure HTML template modules (Home, Write, Post, Harness, Tips, Tags, Feed, 404).
+- `src/generators/`: Atom 1.0, RSS 2.0, JSON Feed 1.1, Sitemap (with `hreflang`), `robots.txt`, and Command Palette search index.
+- `src/styles/`: Modular CSS tokens, base, layout, editorial prose, and interactive component styles.
+- `src/client/`: Zero-bundler ES modules for circular View Transition theme toggle, hover/focus link previews, `⌘K` command palette, reading progress, TOC scroll-spy, image lightbox, `<image-compare>`, code copy, and lazy Giscus comments.
 
-Each article in `content/blog` has a language counterpart beside it. For example,
-`my_2024_review.md` and `my_2024_review.en.md` are paired automatically by filename.
-The original post keeps its existing URL and remains the entry shown in blog
-lists, tag pages, and the Atom feed.
+## Development
 
-For an English translation, copy the original post's date and tags, translate its
-title, description, and body, and set these front matter fields:
+```sh
+pnpm install
+pnpm dev      # starts local dev server at http://127.0.0.1:8080 with live reload
+pnpm build    # syncs gallery + harness data and builds _site/
+pnpm test     # runs automated build & output assertions
+```
+
+## Blog Translations
+
+Each article in `content/blog` has a language counterpart beside it (e.g. `my_2024_review.md` and `my_2024_review.en.md`), paired automatically by filename.
 
 ```yaml
 lang: en
@@ -20,59 +31,12 @@ isTranslation: true
 permalink: posts/my-post/en/index.html
 ```
 
-Original posts default to `lang: zh-CN`. If the original is English, set its
-`lang: en` explicitly and add a `.zh.md` counterpart with `lang: zh-CN` and
-`isTranslation: true`. Use a unique permalink for each version. Keeping the files
-in the same directory lets both versions reuse relative image paths.
-
-The post layout shows a 中文 / English switch, and previous/next links stay in
-the current language. Each page also declares its language and alternate URLs.
-
-## Solutions used
-
-- [11ty](https://www.11ty.dev/)
-- [Dev Icons](https://devicon.dev/)
-- [Giscus](https://github.com/giscus)
-
-## Curl card
-```sh
-curl https://stonegate.me/sh
-```
-
-## Home gallery
-
-Configure the homepage photo gallery with Cloudflare-hosted images:
+## Curl Card
 
 ```sh
-CLOUDFLARE_IMAGE_BUCKET_URL=https://pub-68d4e56b495346c097026e9087c01342.r2.dev
-CLOUDFLARE_IMAGE_BUCKET_PREFIX=
-CLOUDFLARE_IMAGE_BUCKET_IMAGES=photo-1.jpg,photo-2.jpg,photo-3.jpg
+curl -sL https://stonegate.me/sh
 ```
 
-Build-time R2 sync:
+## Home Gallery
 
-```sh
-CLOUDFLARE_ACCOUNT_ID=your-account-id
-CLOUDFLARE_R2_BUCKET_NAME=your-r2-bucket-name
-CLOUDFLARE_R2_ACCESS_KEY_ID=your-access-key-id
-CLOUDFLARE_R2_SECRET_ACCESS_KEY=your-secret-access-key
-```
-
-These can live in `.env.local`, which is ignored by git.
-
-Then run:
-
-```sh
-pnpm run sync:gallery
-pnpm build
-```
-
-The sync script lists objects from the configured prefix, filters image files, and writes the gallery cache to `.cache/home-gallery.json`. Leave `CLOUDFLARE_IMAGE_BUCKET_PREFIX` empty when the files live at the bucket root.
-
-Optional manifest support:
-
-```sh
-CLOUDFLARE_IMAGE_BUCKET_MANIFEST_URL=https://pub-68d4e56b495346c097026e9087c01342.r2.dev/gallery.json
-```
-
-The manifest can be either an array of strings or an array/object with `photos` or `images`.
+Configure Cloudflare R2 credentials in `.env.local` and run `pnpm run sync:gallery` to refresh `.cache/home-gallery.json`.

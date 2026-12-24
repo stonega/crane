@@ -1,10 +1,11 @@
 ---
-bodyClass: home-body
+title: Stone
+description: Hey, I am Stone. I am a UI developer.
 ---
 
 <a href="/" class="text-stone">STONE</a>
 
-<img src="{{ '/img/avatar.jpeg' | htmlBaseUrl('/') }}" alt="Stone" class="mt-6" style="width: 100px; height: 100px; border-radius: 9999px; object-fit: cover;" />
+<img src="/img/avatar.jpeg" alt="Stone" class="home-avatar" width="100" height="100" />
 
 ## 👋
 
@@ -17,11 +18,17 @@ and developing side projects.
 
 ## ✍️
 
+[Kitty Mobile](https://github.com/stonega/kitty-mobile)
+
+Take your Kitty with you. Control desktop Kitty terminal sessions from your phone, beyond LAN.
+
+<img src="/img/kitty-mobile.jpg" alt="Kitty Mobile app snapshot" loading="lazy" decoding="async" class="home-project-shot" />
+
 [Clay Read](https://clayread.com)
 
 The Dedicated App for Physical Book Lovers
 
-<img src="{{ '/img/clayread_screenshot.webp' | htmlBaseUrl('/') }}" alt="Clay Read app snapshot" width="2558" height="1439" loading="lazy" decoding="async" style="border-radius: 0.5rem;" />
+<img src="/img/clayread_screenshot.webp" alt="Clay Read app snapshot" width="2558" height="1439" loading="lazy" decoding="async" class="home-project-shot" />
 
 [Tsacdop](https://tsacdop.app)
 
@@ -39,7 +46,7 @@ And my heart will leave you never
 
 My blood will forever run through the stone
 
-[SpaceX]()
+[SpaceX](https://www.spacex.com/)
 
 Love rockets and cranes
 

@@ -15,12 +15,10 @@ permalink: posts/2025-spring-festival-holiday/index.html
 
 把 Crane 和 [Docket](https://docket.space) 的 UI 都做了升级，灵感来自于之前看到的新粗野主义设计风格，整体使用更为鲜艳的色彩，更跳跃的字体，感觉自己的设计水平有所提升。其他升级包括：个人网页升级到了 `eleventy v3.0` ， Docket 部署切换到 Dokploy。
 
-{% renderTemplate "webc" %}
-<image-compare @name="range-enabled" @value="50">
+<image-compare name="range-enabled" value="50" before-label="New" after-label="Old">
 	<img src="./images/docket_new.png" alt="Docket new" loading="lazy">
 	<img src="./images/docket_old.png" alt="Docket old" loading="lazy">
 </image-compare>
-{% endrenderTemplate %}
 
 ## 读书
 

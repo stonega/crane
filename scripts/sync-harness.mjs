@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
-const outputPath = path.join(rootDir, "_data", "harness.json");
+const outputPath = path.join(rootDir, "data", "harness.json");
 const repo = "stonega/harness";
 const ref = "main";
 const baseApiUrl = `https://api.github.com/repos/${repo}/contents`;

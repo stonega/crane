@@ -18,12 +18,10 @@ I finished the [animations.dev](https://animations.dev) course over the holiday.
 
 I updated the UI for both Crane and [Docket](https://docket.space). The inspiration came from the neobrutalist designs I had seen earlier: brighter colors and more expressive typography. I feel that my design skills have improved. Other changes included upgrading my personal site to `eleventy v3.0` and moving Docket's deployment to Dokploy.
 
-{% renderTemplate "webc" %}
-<image-compare @name="range-enabled" @value="50">
+<image-compare name="range-enabled" value="50" before-label="After" after-label="Before">
 	<img src="./images/docket_new.png" alt="Docket after the redesign" loading="lazy">
 	<img src="./images/docket_old.png" alt="Docket before the redesign" loading="lazy">
 </image-compare>
-{% endrenderTemplate %}
 
 ## Reading
 

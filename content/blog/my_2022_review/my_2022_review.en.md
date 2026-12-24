@@ -8,7 +8,7 @@ lang: en
 isTranslation: true
 ---
 
-# Looking Back at 2022
+## Looking Back at 2022
 
 It is already March 4, 2023. This spring has been especially cold, and on this chilly night I have finally remembered to write last year's review. Lately I have started using Notion to record what I finish each day. By the time I leave work in the evening, I can barely remember the details of the day. There are so many small, scattered tasks that the details slip away, which worries me a little. Since I cannot remember them, I went back through the 2022 activity on my GitHub profile, from December to January, to piece together what kept me busy.
 

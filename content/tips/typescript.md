@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-description: Flutter tips.
+description: TypeScript tips.
 permalink: tips/{{ title | slug }}/index.html
 icon: https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg
 ---

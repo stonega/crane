@@ -1,8 +1,7 @@
 ---
 title: The Morning Arsenal Won the League
 date: 2026-08-10
-tags:
-  - [life, arsenal]
+tags: [life, arsenal]
 description: Champions at last.
 permalink: posts/the-morning-arsenal-won-the-league/en/index.html
 lang: en

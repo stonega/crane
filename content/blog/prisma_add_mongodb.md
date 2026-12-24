@@ -2,7 +2,7 @@
 title: How to set up a Prisma Client That Uses MongoDB as a Second Database
 date: "2023-08-27"
 tags: [prisma, nextjs]
-description: .
+description: 在 Next.js 与 Prisma 项目中配置 MongoDB 作为第二个数据库的实践记录。
 permalink: posts/{{ title | slug }}/index.html
 ---
 

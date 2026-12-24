@@ -3,7 +3,7 @@ title: How to fix cors issue in clerk nextjs project
 lang: en
 date: "2023-10-06"
 tags: [clerk, nextjs]
-description: .
+description: How to configure API headers and middleware to fix CORS issues in a Clerk + Next.js project.
 permalink: posts/{{ title | slug }}/index.html
 ---
 

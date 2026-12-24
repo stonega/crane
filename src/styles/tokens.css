@@ -1,0 +1,103 @@
+@font-face {
+	font-family: "Morganite";
+	src: url("/fonts/Morganite-Bold.ttf") format("truetype");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Azeret Mono";
+	src: url("/fonts/azeret-mono-latin-ext-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Azeret Mono";
+	src: url("/fonts/azeret-mono-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Azeret Mono";
+	src: url("/fonts/azeret-mono-latin-ext-wght-italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Azeret Mono";
+	src: url("/fonts/azeret-mono-latin-wght-italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+	--font-family: "Azeret Mono", -apple-system, system-ui, sans-serif;
+	--font-family-display: "Morganite", Impact, Haettenschweiler, sans-serif;
+	--font-family-mono: "Azeret Mono", Consolas, Menlo, Monaco, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", "Courier New", Courier, monospace;
+
+	--bg: #E5E3D4;
+	--bg-elevated: #ecead9;
+	--bg-subtle: #dad7c5;
+	--bg-code: #dedbc9;
+	--surface-card: rgba(235, 233, 218, 0.94);
+
+	--text: #3a3a37;
+	--text-strong: #171715;
+	--text-muted: #68675f;
+	--link: #0f0f0e;
+	--accent: #257480;
+	--accent-hover: #1d5d67;
+	--accent-soft: rgba(37, 116, 128, 0.13);
+
+	--border: rgba(58, 58, 55, 0.16);
+	--border-strong: rgba(58, 58, 55, 0.3);
+	--shadow-lg: 0 18px 48px rgba(10, 25, 28, 0.16), 0 2px 8px rgba(10, 25, 28, 0.08);
+
+	--border-thickness: 2px;
+	--radius-sm: 0.375rem;
+	--radius-md: 0.625rem;
+	--radius-lg: 0.875rem;
+
+	--mask-x: 0px;
+	--mask-y: 0px;
+	--mask-size: 260vmax;
+	--mask-duration: 0.9s;
+
+	color-scheme: light;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+:root.dark {
+	--bg: #0a2328;
+	--bg-elevated: #0f2f35;
+	--bg-subtle: #143941;
+	--bg-code: #0d2b31;
+	--surface-card: rgba(13, 41, 47, 0.95);
+
+	--text: #d6d9d8;
+	--text-strong: #f2f4f3;
+	--text-muted: #93aba9;
+	--link: #eef3f2;
+	--accent: #3da3b2;
+	--accent-hover: #5cc0ce;
+	--accent-soft: rgba(61, 163, 178, 0.18);
+
+	--border: rgba(214, 217, 216, 0.14);
+	--border-strong: rgba(214, 217, 216, 0.28);
+	--shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+
+	color-scheme: dark;
+}
