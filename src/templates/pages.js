@@ -240,7 +240,6 @@ export function renderPostPage({ post, linkPreviews, devMode }) {
 	<article class="post-article">
 		<div class="post-topbar">
 			<a href="/write/" class="text-stone">${escapeHtml(post.primaryTag)}</a>
-			<a href="/write/" class="back-link">← ${isEn ? "All Writing" : "返回文章列表"}</a>
 		</div>
 		<header class="post-header">
 			<h1 class="post-title">${escapeHtml(post.title)}</h1>
@@ -551,7 +550,6 @@ export function renderTipPage({ tip, linkPreviews, devMode }) {
 	<article class="post-article tips">
 		<div class="post-topbar">
 			<a href="/tips/" class="text-stone">${escapeHtml(tip.title)}</a>
-			<a href="/tips/" class="back-link">← All Tips</a>
 		</div>
 		<header class="tip-header">
 			${tip.icon ? `<img class="tip-header__icon" src="${escapeAttr(tip.icon)}" alt="" width="28" height="28">` : ""}

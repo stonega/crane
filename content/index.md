@@ -1,6 +1,6 @@
 ---
 title: Stone
-description: Hey, I am Stone. I am a UI developer.
+description: Hey, I am Stone.
 ---
 
 <a href="/" class="text-stone">STONE</a>
@@ -9,12 +9,7 @@ description: Hey, I am Stone. I am a UI developer.
 
 ## 👋
 
-Hey, I am **Stone**. I am a UI developer.
-
-I have a passion for creating user-friendly interfaces that provide a seamless user experience.
-I have experience in designing and developing web and mobile applications using various front-end frameworks such as Flutter, Vue, and React.
-In my free time, I enjoy exploring new design trends, experimenting with new technologies, contributing to open source projects,
-and developing side projects.
+Hey, I am **Stone**.
 
 ## ✍️
 

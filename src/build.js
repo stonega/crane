@@ -1,6 +1,9 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnvLocal } from "./utils/env.js";
+
+loadEnvLocal();
 import { siteConfig } from "./config.js";
 import { loadGallery } from "./content/gallery.js";
 import { ImagePipeline } from "./content/images.js";

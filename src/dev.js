@@ -4,6 +4,9 @@ import http from "node:http";
 import path from "node:path";
 import { buildSite } from "./build.js";
 import { siteConfig } from "./config.js";
+import { loadEnvLocal } from "./utils/env.js";
+
+loadEnvLocal();
 
 const PORT = Number.parseInt(process.env.PORT || "8080", 10);
 const HOST = process.env.HOST || "127.0.0.1";

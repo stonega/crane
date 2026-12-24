@@ -171,19 +171,19 @@
 }
 
 .code-block__copy {
-	border: 1px solid var(--border);
-	background: transparent;
+	border: 0;
+	background: color-mix(in srgb, var(--bg) 55%, transparent);
 	color: var(--text-muted);
-	padding: 0.16rem 0.55rem;
-	border-radius: 0.3rem;
+	padding: 0.2rem 0.6rem;
+	border-radius: 0.35rem;
 	font-size: 0.72rem;
 	cursor: pointer;
-	transition: all 0.16s ease;
+	transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .code-block__copy:hover,
 .code-block__copy.is-copied {
-	border-color: var(--accent);
+	background: var(--accent-soft);
 	color: var(--accent);
 }
 
@@ -278,12 +278,6 @@
 
 .prose img[data-lightbox="true"] {
 	cursor: zoom-in;
-	transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.prose img[data-lightbox="true"]:hover {
-	transform: translateY(-1px);
-	box-shadow: var(--shadow-lg);
 }
 
 .article-figure figcaption {

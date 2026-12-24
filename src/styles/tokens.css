@@ -70,11 +70,6 @@
 	--radius-md: 0.625rem;
 	--radius-lg: 0.875rem;
 
-	--mask-x: 0px;
-	--mask-y: 0px;
-	--mask-size: 260vmax;
-	--mask-duration: 0.9s;
-
 	color-scheme: light;
 	font-weight: 500;
 	font-variant-numeric: tabular-nums lining-nums;
