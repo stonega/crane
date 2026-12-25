@@ -21,8 +21,8 @@ export const siteConfig = {
 	},
 	nav: [
 		{ label: "HOME", href: "/", galleryIndex: 0 },
-		{ label: "HARNESS", href: "/harness/", galleryIndex: 1 },
 		{ label: "WRITING", href: "/write/", galleryIndex: 2 },
+		{ label: "HARNESS", href: "/harness/", galleryIndex: 1 },
 		{ label: "FEED", href: "/feed/", galleryIndex: 3 },
 		{
 			label: "BOOKS",
