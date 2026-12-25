@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { siteConfig } from "../config.js";
 import { normalizePathname } from "../utils/html.js";
+import { hydrateBookmarkCards } from "./markdown.js";
 
 const CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 4500;
@@ -175,6 +176,17 @@ export function extractPreviewUrlsFromHtml(html = "") {
 	return [...urls];
 }
 
+export function extractBookmarkUrlsFromHtml(html = "") {
+	const urls = new Set();
+	const regex = /data-bookmark-url="([^"]+)"/g;
+	let match;
+	while ((match = regex.exec(html)) !== null) {
+		const raw = decodeHtmlEntities(match[1]);
+		if (raw) urls.add(raw);
+	}
+	return [...urls];
+}
+
 export async function buildLinkPreviews(content, { refresh = false, skipNetwork = false } = {}) {
 	const previewMap = new Map();
 
@@ -245,21 +257,22 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 		});
 	}
 
-	// 2. Collect all external preview URLs from content.
+	// 2. Collect all external preview URLs from content (inline links + standalone bookmark cards).
 	const externalUrls = new Set();
 	const collectFromHtml = (html) => {
-		for (const url of extractPreviewUrlsFromHtml(html)) {
+		if (!html) return;
+		for (const url of [...extractPreviewUrlsFromHtml(html), ...extractBookmarkUrlsFromHtml(html)]) {
 			if (/^https?:\/\//i.test(url)) {
 				externalUrls.add(url);
 			}
 		}
 	};
 
-	collectFromHtml(content.home.html);
-	for (const post of content.posts) collectFromHtml(post.html);
-	for (const tip of content.tips) collectFromHtml(tip.html);
-	for (const prompt of content.harness.prompts) externalUrls.add(prompt.url);
-	for (const skill of content.harness.skills) externalUrls.add(skill.url);
+	collectFromHtml(content.home?.html);
+	for (const post of content.posts || []) collectFromHtml(post.html);
+	for (const tip of content.tips || []) collectFromHtml(tip.html);
+	for (const prompt of content.harness?.prompts || []) externalUrls.add(prompt.url);
+	for (const skill of content.harness?.skills || []) externalUrls.add(skill.url);
 
 	// 3. Load cache
 	let cache = {};
@@ -300,6 +313,21 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 
 		await mkdir(path.dirname(cachePath), { recursive: true });
 		await writeFile(cachePath, `${JSON.stringify(cache, null, 2)}\n`);
+	}
+
+	// 5. Hydrate standalone bookmark link cards in rendered content with resolved metadata.
+	if (content.home?.html) {
+		content.home.html = hydrateBookmarkCards(content.home.html, previewMap);
+	}
+	for (const post of content.posts || []) {
+		if (post.html) {
+			post.html = hydrateBookmarkCards(post.html, previewMap);
+		}
+	}
+	for (const tip of content.tips || []) {
+		if (tip.html) {
+			tip.html = hydrateBookmarkCards(tip.html, previewMap);
+		}
 	}
 
 	return previewMap;

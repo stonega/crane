@@ -1,7 +1,112 @@
 import MarkdownIt from "markdown-it";
 import { createHighlighter } from "shiki";
-import { escapeAttr, escapeHtml } from "../utils/html.js";
+import { escapeAttr, escapeHtml, normalizePathname } from "../utils/html.js";
 import { createUniqueSlugger } from "../utils/slug.js";
+
+const CALLOUT_META = {
+	note: {
+		label: "Note",
+		icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5"/><circle cx="8" cy="4.9" r="0.55" fill="currentColor" stroke="none"/></svg>',
+	},
+	tip: {
+		label: "Tip",
+		icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.75 11.25h4.5M6.5 13.5h3M8 2.25a4 4 0 0 0-2.45 7.16c.5.4.8.95.9 1.59h3.1c.1-.64.4-1.19.9-1.59A4 4 0 0 0 8 2.25Z"/></svg>',
+	},
+	important: {
+		label: "Important",
+		icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.25 2.5h9.5A1.25 1.25 0 0 1 14 3.75v6A1.25 1.25 0 0 1 12.75 11H6.5L3.5 13.5V11h-.25A1.25 1.25 0 0 1 2 9.75v-6A1.25 1.25 0 0 1 3.25 2.5Z"/><path d="M8 5v2.75"/><circle cx="8" cy="9.5" r="0.5" fill="currentColor" stroke="none"/></svg>',
+	},
+	warning: {
+		label: "Warning",
+		icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.14 2.9 1.72 12.2a1 1 0 0 0 .86 1.5h10.84a1 1 0 0 0 .86-1.5L8.86 2.9a1 1 0 0 0-1.72 0Z"/><path d="M8 6.25v3"/><circle cx="8" cy="11.25" r="0.5" fill="currentColor" stroke="none"/></svg>',
+	},
+	caution: {
+		label: "Caution",
+		icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 2.25h5.2l3.15 3.15v5.2l-3.15 3.15H5.4L2.25 10.6V5.4L5.4 2.25Z"/><path d="M8 5.25v3.25"/><circle cx="8" cy="10.85" r="0.5" fill="currentColor" stroke="none"/></svg>',
+	},
+};
+
+const CALLOUT_MARKER_RE = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?=[ \t]|$)/i;
+
+function isBookmarkCardUrl(url = "") {
+	if (!url || /[\s"'<>]/.test(url)) return false;
+	if (url.startsWith("/") && !url.startsWith("//")) {
+		return true;
+	}
+	try {
+		const parsed = new URL(url);
+		return parsed.protocol === "http:" || parsed.protocol === "https:";
+	} catch {
+		return false;
+	}
+}
+
+function lookupPreview(previewMap, url) {
+	if (!previewMap) return null;
+	const isExternal = /^https?:\/\//i.test(url);
+	if (previewMap instanceof Map) {
+		return previewMap.get(url) || (!isExternal ? previewMap.get(normalizePathname(url)) : null) || null;
+	}
+	return previewMap[url] || (!isExternal ? previewMap[normalizePathname(url)] : null) || null;
+}
+
+export function renderBookmarkCard(url, preview = null) {
+	const isExternal = /^https?:\/\//i.test(url);
+	let fallbackDomain = "stonegate.me";
+	let fallbackTitle = url;
+	let fallbackFavicon = "/favicon.ico";
+
+	if (isExternal) {
+		try {
+			const parsed = new URL(url);
+			fallbackDomain = parsed.hostname.replace(/^www\./, "");
+			const pathHint = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname.replace(/\/+$/, "") : "";
+			fallbackTitle = pathHint ? `${fallbackDomain}${pathHint}` : fallbackDomain;
+			fallbackFavicon = `${parsed.origin}/favicon.ico`;
+		} catch {
+			// Keep defaults.
+		}
+	} else {
+		fallbackTitle = normalizePathname(url);
+	}
+
+	const title = preview?.title || fallbackTitle;
+	const description = preview?.description || "";
+	const domain = preview?.domain || preview?.host || fallbackDomain;
+	const favicon = preview?.favicon || fallbackFavicon;
+	const image = preview?.image || "";
+
+	const classes = image ? "bookmark-card bookmark-card--with-media" : "bookmark-card";
+	const externalAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+	const descHtml = description ? `<span class="bookmark-card__desc">${escapeHtml(description)}</span>` : "";
+	const faviconHtml = favicon
+		? `<img class="bookmark-card__favicon" src="${escapeAttr(favicon)}" alt="" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">`
+		: "";
+	const mediaHtml = image
+		? `<span class="bookmark-card__media"><img class="bookmark-card__image" src="${escapeAttr(image)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></span>`
+		: "";
+
+	return `<a class="${classes}" href="${escapeAttr(url)}"${externalAttrs} data-bookmark-url="${escapeAttr(url)}"><span class="bookmark-card__body"><span class="bookmark-card__title">${escapeHtml(title)}</span>${descHtml}<span class="bookmark-card__meta">${faviconHtml}<span class="bookmark-card__domain">${escapeHtml(domain)}</span></span></span>${mediaHtml}</a>`;
+}
+
+export function hydrateBookmarkCards(html = "", previewMap) {
+	if (!html || !html.includes("data-bookmark-url=")) {
+		return html;
+	}
+	return html.replace(
+		/<a\b[^>]*class="[^"]*\bbookmark-card\b[^"]*"[^>]*data-bookmark-url="([^"]+)"[^>]*>[\s\S]*?<\/a>/gi,
+		(whole, encodedUrl) => {
+			const url = encodedUrl
+				.replace(/&amp;/g, "&")
+				.replace(/&quot;/g, '"')
+				.replace(/&#39;/g, "'")
+				.replace(/&lt;/g, "<")
+				.replace(/&gt;/g, ">");
+			const preview = lookupPreview(previewMap, url);
+			return preview ? renderBookmarkCard(url, preview) : whole;
+		}
+	);
+}
 
 const SHIKI_THEMES = {
 	light: "vitesse-light",
@@ -161,7 +266,7 @@ export class MarkdownRenderer {
 </figure>`;
 	}
 
-	async render(markdown, { sourceFilePath = null, enableHeadingAnchors = true, enableLightbox = true } = {}) {
+	async render(markdown, { sourceFilePath = null, enableHeadingAnchors = true, enableLightbox = true, linkPreviews = null } = {}) {
 		if (!this.highlighter) {
 			await this.init();
 		}
@@ -169,12 +274,137 @@ export class MarkdownRenderer {
 		const toc = [];
 		const slugger = createUniqueSlugger();
 		const codeBlocks = [];
+		const bookmarkCards = [];
 
 		const md = new MarkdownIt({
 			html: true,
 			linkify: true,
 			typographer: false,
 		});
+
+		// Standalone bookmark link cards: `:::card https://...` (with optional closing `:::`).
+		md.block.ruler.before("fence", "crane_bookmark_card", (state, startLine, endLine, silent) => {
+			const startPos = state.bMarks[startLine] + state.tShift[startLine];
+			const maxPos = state.eMarks[startLine];
+			const lineText = state.src.slice(startPos, maxPos).trim();
+			const match = lineText.match(/^:::card[ \t]+(\S+)[ \t]*$/i);
+			if (!match) return false;
+
+			const url = match[1].trim();
+			if (!isBookmarkCardUrl(url)) return false;
+
+			if (silent) return true;
+
+			let nextLine = startLine + 1;
+			if (nextLine < endLine) {
+				const nextStart = state.bMarks[nextLine] + state.tShift[nextLine];
+				const nextEnd = state.eMarks[nextLine];
+				if (/^:::[ \t]*$/.test(state.src.slice(nextStart, nextEnd).trim())) {
+					nextLine++;
+				}
+			}
+
+			const token = state.push("bookmark_card", "", 0);
+			token.block = true;
+			token.map = [startLine, nextLine];
+			token.meta = { url };
+			state.line = nextLine;
+			return true;
+		});
+
+		md.renderer.rules.bookmark_card = (tokens, idx) => {
+			const url = tokens[idx].meta?.url || "";
+			const placeholderId = bookmarkCards.length;
+			bookmarkCards.push(url);
+			return `\n<!--CRANE_BOOKMARK_CARD_${placeholderId}-->\n`;
+		};
+
+		// GitHub-style Callouts: blockquotes starting with [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION].
+		md.core.ruler.after("inline", "crane_callouts", (state) => {
+			const tokens = state.tokens;
+			for (let i = 0; i < tokens.length; i++) {
+				if (tokens[i].type !== "blockquote_open") continue;
+
+				let depth = 1;
+				let closeIdx = -1;
+				for (let j = i + 1; j < tokens.length; j++) {
+					if (tokens[j].type === "blockquote_open") depth++;
+					else if (tokens[j].type === "blockquote_close") {
+						depth--;
+						if (depth === 0) {
+							closeIdx = j;
+							break;
+						}
+					}
+				}
+				if (closeIdx === -1) continue;
+
+				if (
+					tokens[i + 1]?.type !== "paragraph_open" ||
+					tokens[i + 2]?.type !== "inline" ||
+					tokens[i + 3]?.type !== "paragraph_close"
+				) {
+					continue;
+				}
+
+				const inlineToken = tokens[i + 2];
+				const children = inlineToken.children || [];
+				if (!children.length || children[0].type !== "text") continue;
+
+				const markerMatch = children[0].content.match(CALLOUT_MARKER_RE);
+				if (!markerMatch) continue;
+
+				const type = markerMatch[1].toLowerCase();
+				const afterMarker = children[0].content.slice(markerMatch[0].length);
+				const breakIdx = children.findIndex((child) => child.type === "softbreak" || child.type === "hardbreak");
+				const hasOtherTokensBeforeBreak = breakIdx === -1 ? children.length > 1 : breakIdx > 1;
+				const hasContentAfterFirstLine = (breakIdx !== -1 && breakIdx < children.length - 1) || closeIdx > i + 4;
+
+				let title = CALLOUT_META[type].label;
+				let removeFirstParagraph = false;
+
+				if (!afterMarker.trim() && !hasOtherTokensBeforeBreak) {
+					if (breakIdx !== -1) {
+						children.splice(0, breakIdx + 1);
+					} else {
+						removeFirstParagraph = true;
+					}
+				} else if (afterMarker.trim() && !hasOtherTokensBeforeBreak && hasContentAfterFirstLine) {
+					title = afterMarker.trim();
+					if (breakIdx !== -1) {
+						children.splice(0, breakIdx + 1);
+					} else {
+						removeFirstParagraph = true;
+					}
+				} else {
+					const rest = afterMarker.replace(/^[ \t]+/, "");
+					if (rest) {
+						children[0].content = rest;
+					} else {
+						children.shift();
+					}
+				}
+
+				tokens[i].type = "callout_open";
+				tokens[i].tag = "aside";
+				tokens[i].meta = { type, title };
+				tokens[closeIdx].type = "callout_close";
+				tokens[closeIdx].tag = "aside";
+				tokens[closeIdx].meta = { type };
+
+				if (removeFirstParagraph) {
+					tokens.splice(i + 1, 3);
+				}
+			}
+		});
+
+		md.renderer.rules.callout_open = (tokens, idx) => {
+			const { type, title } = tokens[idx].meta;
+			const icon = CALLOUT_META[type]?.icon || "";
+			return `<aside class="callout callout--${escapeAttr(type)}" role="note">\n<p class="callout__title"><span class="callout__icon" aria-hidden="true">${icon}</span><span class="callout__label">${escapeHtml(title)}</span></p>\n<div class="callout__body">\n`;
+		};
+
+		md.renderer.rules.callout_close = () => `</div>\n</aside>\n`;
 
 		// Replace fenced code blocks with placeholders so we can highlight asynchronously with Shiki.
 		md.renderer.rules.fence = (tokens, idx) => {
@@ -246,6 +476,13 @@ export class MarkdownRenderer {
 
 		// Optimize images inside rendered HTML (both Markdown images and raw <img> tags).
 		html = await this.#transformImages(html, { sourceFilePath, enableLightbox });
+
+		// Resolve standalone bookmark link cards after image transforms so card favicons/thumbnails are not lightboxed.
+		for (let i = 0; i < bookmarkCards.length; i++) {
+			const url = bookmarkCards[i];
+			const preview = lookupPreview(linkPreviews, url);
+			html = html.replace(`<!--CRANE_BOOKMARK_CARD_${i}-->`, renderBookmarkCard(url, preview));
+		}
 
 		return { html, toc };
 	}

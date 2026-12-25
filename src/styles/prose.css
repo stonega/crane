@@ -305,3 +305,219 @@
 	left: 0;
 	top: 0;
 }
+
+/* GitHub-style Callouts */
+.prose .callout {
+	--callout-accent: var(--accent);
+	margin: 1.6rem 0;
+	padding: 0.9rem 1.15rem;
+	border: 1px solid color-mix(in srgb, var(--callout-accent) 20%, var(--border));
+	border-left: 3px solid var(--callout-accent);
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--callout-accent) 7%, var(--bg-elevated));
+	color: var(--text);
+}
+
+:root.dark .prose .callout {
+	background: color-mix(in srgb, var(--callout-accent) 11%, var(--bg-elevated));
+}
+
+.prose .callout--note {
+	--callout-accent: var(--accent);
+}
+
+.prose .callout--tip {
+	--callout-accent: #2d7553;
+}
+
+:root.dark .prose .callout--tip {
+	--callout-accent: #52b788;
+}
+
+.prose .callout--important {
+	--callout-accent: #6a4d98;
+}
+
+:root.dark .prose .callout--important {
+	--callout-accent: #a68bd8;
+}
+
+.prose .callout--warning {
+	--callout-accent: #9a6518;
+}
+
+:root.dark .prose .callout--warning {
+	--callout-accent: #e0a64b;
+}
+
+.prose .callout--caution {
+	--callout-accent: #a63d35;
+}
+
+:root.dark .prose .callout--caution {
+	--callout-accent: #e07067;
+}
+
+.prose .callout__title {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0 0 0.45rem;
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	line-height: 1.35;
+	color: var(--callout-accent);
+}
+
+.prose .callout__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.prose .callout__icon svg {
+	display: block;
+	width: 15px;
+	height: 15px;
+}
+
+.prose .callout__body {
+	font-size: 0.94rem;
+	line-height: 1.78;
+}
+
+.prose .callout__body > *:first-child {
+	margin-top: 0;
+}
+
+.prose .callout__body > *:last-child {
+	margin-bottom: 0;
+}
+
+.prose .callout__body p {
+	margin-bottom: 0.75rem;
+}
+
+/* Standalone Bookmark Link Cards */
+.prose a.bookmark-card {
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 0;
+	margin: 1.6rem 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+	color: inherit;
+	text-decoration: none;
+	overflow: hidden;
+	transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.prose a.bookmark-card:hover {
+	color: inherit;
+	text-decoration: none;
+	background: color-mix(in srgb, var(--bg-subtle) 86%, transparent);
+	transform: translateY(-1px);
+}
+
+.prose a.bookmark-card:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.prose .bookmark-card__body {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 0.45rem;
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.95rem 1.15rem;
+}
+
+.prose .bookmark-card__title {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: 0.95rem;
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--text-strong);
+}
+
+.prose .bookmark-card__desc {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: 0.8rem;
+	line-height: 1.55;
+	color: var(--text-muted);
+}
+
+.prose .bookmark-card__meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin-top: 0.15rem;
+	font-size: 0.74rem;
+	line-height: 1.3;
+	color: var(--text-muted);
+	min-width: 0;
+}
+
+.prose .bookmark-card__favicon {
+	width: 15px;
+	height: 15px;
+	border: 0;
+	border-radius: 3px;
+	flex-shrink: 0;
+	display: block;
+}
+
+.prose .bookmark-card__domain {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.prose .bookmark-card__media {
+	display: block;
+	flex: 0 0 clamp(8.5rem, 30%, 12.5rem);
+	background: var(--bg-subtle);
+	border-left: 1px solid var(--border);
+	overflow: hidden;
+}
+
+.prose .bookmark-card__image {
+	width: 100%;
+	height: 100%;
+	min-height: 7.5rem;
+	object-fit: cover;
+	border: 0;
+	border-radius: 0;
+	display: block;
+}
+
+@media (max-width: 560px) {
+	.prose a.bookmark-card--with-media {
+		flex-direction: column-reverse;
+	}
+
+	.prose .bookmark-card__media {
+		flex: none;
+		width: 100%;
+		height: 9.5rem;
+		border-left: 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.prose .bookmark-card__image {
+		min-height: 0;
+	}
+}

@@ -167,6 +167,7 @@ export async function buildSite({
 	for (const post of content.posts) {
 		const extraUrls = [
 			...navExternalUrls,
+			...(post.backlinks || []).map((p) => p.url),
 			...post.relatedPosts.map((p) => p.url),
 			...(post.prevPost ? [post.prevPost.url] : []),
 			...(post.nextPost ? [post.nextPost.url] : []),

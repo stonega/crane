@@ -182,6 +182,23 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 	</aside>`
 		: "";
 
+	const backlinksHtml =
+		post.backlinks?.length > 0
+			? `<section class="backlinks" aria-label="${isEn ? "Referenced by" : "提及此文"}">
+		<h2 class="backlinks__title">${isEn ? "Referenced by" : "提及此文"}</h2>
+		<ul class="backlinks__list">
+			${post.backlinks
+				.map(
+					(ref) => `<li>
+				<a href="${escapeAttr(ref.url)}" data-preview-url="${escapeAttr(ref.url)}">${escapeHtml(ref.title)}</a>
+				<time datetime="${escapeAttr(ref.dateIso)}">${escapeHtml(formatYearMonth(ref.date))}</time>
+			</li>`
+				)
+				.join("")}
+		</ul>
+	</section>`
+			: "";
+
 	const relatedHtml =
 		post.relatedPosts.length > 0
 			? `<section class="related-posts" aria-label="${isEn ? "Related posts" : "相关阅读"}">
@@ -259,6 +276,7 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 		<div class="prose" data-article-body>
 			${post.html}
 		</div>
+		${backlinksHtml}
 		${relatedHtml}
 		${nextPrevHtml}
 		${giscusSection}

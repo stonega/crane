@@ -75,6 +75,128 @@ function createExcerpt(html, fallback = "") {
 	return `${text.slice(0, 157).trimEnd()}...`;
 }
 
+function extractInternalPostPaths(html = "", siteUrl = siteConfig.url) {
+	const paths = new Set();
+	const hrefRegex = /\bhref="([^"]+)"/gi;
+	let origin = "";
+	try {
+		origin = new URL(siteUrl).origin.toLowerCase();
+	} catch {
+		origin = "";
+	}
+
+	let match;
+	while ((match = hrefRegex.exec(html)) !== null) {
+		const raw = match[1]
+			.replace(/&amp;/g, "&")
+			.trim();
+		if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(raw)) {
+			continue;
+		}
+
+		let pathname = "";
+		if (raw.startsWith("/") && !raw.startsWith("//")) {
+			pathname = raw.split(/[?#]/)[0];
+		} else if (/^https?:\/\//i.test(raw)) {
+			try {
+				const parsed = new URL(raw);
+				if (origin && parsed.origin.toLowerCase() === origin) {
+					pathname = parsed.pathname;
+				}
+			} catch {
+				continue;
+			}
+		}
+
+		if (pathname) {
+			paths.add(normalizePathname(pathname));
+		}
+	}
+	return [...paths];
+}
+
+export function attachBacklinks(posts, { siteUrl = siteConfig.url } = {}) {
+	const byUrl = new Map();
+	const byTranslationKey = new Map();
+
+	for (const post of posts) {
+		const normalizedUrl = normalizePathname(post.url);
+		byUrl.set(normalizedUrl, post);
+		const key = post.translationKey || normalizedUrl;
+		const group = byTranslationKey.get(key) || [];
+		group.push(post);
+		byTranslationKey.set(key, group);
+	}
+
+	// Map target post URL -> Map<sourceTranslationKey, { post, exactLang }>
+	const backlinksByTarget = new Map();
+	for (const post of posts) {
+		backlinksByTarget.set(normalizePathname(post.url), new Map());
+	}
+
+	const addBacklink = (targetPost, sourcePost) => {
+		const targetKey = targetPost.translationKey || normalizePathname(targetPost.url);
+		const sourceKey = sourcePost.translationKey || normalizePathname(sourcePost.url);
+		if (targetKey === sourceKey) return;
+
+		const bucket = backlinksByTarget.get(normalizePathname(targetPost.url));
+		if (!bucket) return;
+
+		const exactLang = sourcePost.lang === targetPost.lang;
+		const existing = bucket.get(sourceKey);
+		if (!existing || (exactLang && !existing.exactLang)) {
+			bucket.set(sourceKey, { post: sourcePost, exactLang });
+		}
+	};
+
+	for (const source of posts) {
+		const sourceKey = source.translationKey || normalizePathname(source.url);
+		const sourceSiblings = source.translations?.length ? source.translations : byTranslationKey.get(sourceKey) || [source];
+		const linkedPaths = extractInternalPostPaths(source.html, siteUrl);
+
+		for (const linkedPath of linkedPaths) {
+			const target = byUrl.get(linkedPath);
+			if (!target) continue;
+
+			const targetKey = target.translationKey || normalizePathname(target.url);
+			if (targetKey === sourceKey) continue;
+
+			const targetSiblings = target.translations?.length ? target.translations : byTranslationKey.get(targetKey) || [target];
+
+			// 1. Pair each target translation with the matching-language translation of the source.
+			for (const targetCandidate of targetSiblings) {
+				const matchingSource = sourceSiblings.find((s) => s.lang === targetCandidate.lang);
+				if (matchingSource) {
+					addBacklink(targetCandidate, matchingSource);
+				}
+			}
+
+			// 2. If the directly linked target has no source translation in its language,
+			//    still record the direct source unless a matching target translation already received it.
+			const targetHasSourceLang = targetSiblings.some((t) => t.lang === source.lang);
+			const sourceHasTargetLang = sourceSiblings.some((s) => s.lang === target.lang);
+			if (!sourceHasTargetLang && !targetHasSourceLang) {
+				addBacklink(target, source);
+			}
+		}
+	}
+
+	for (const post of posts) {
+		const bucket = backlinksByTarget.get(normalizePathname(post.url));
+		post.backlinks = bucket
+			? [...bucket.values()]
+					.map((entry) => entry.post)
+					.sort((a, b) => {
+						const aTime = a.date instanceof Date ? a.date.getTime() : 0;
+						const bTime = b.date instanceof Date ? b.date.getTime() : 0;
+						return bTime - aTime || a.url.localeCompare(b.url);
+					})
+			: [];
+	}
+
+	return posts;
+}
+
 export async function loadAllContent(markdownRenderer, { includeDrafts = false } = {}) {
 	const blogDir = path.join(siteConfig.paths.contentDir, "blog");
 	const tipsDir = path.join(siteConfig.paths.contentDir, "tips");
@@ -180,6 +302,9 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 		post.prevPost = idx > 0 ? langList[idx - 1] : null;
 		post.nextPost = idx >= 0 && idx < langList.length - 1 ? langList[idx + 1] : null;
 	}
+
+	// Attach backlinks (same-language or matching translation).
+	attachBacklinks(posts);
 
 	// Attach related posts (same language, ranked by shared tags + recency).
 	for (const post of posts) {
