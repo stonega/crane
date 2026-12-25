@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,8 @@ import { generateAtomFeed, generateJsonFeed, generateRssFeed } from "./generator
 import { generatePostOgImages } from "./generators/og-images.js";
 import { generateSearchIndex } from "./generators/search-index.js";
 import { generateRobotsTxt, generateSitemap } from "./generators/sitemap.js";
+import { setDefaultStyleHref } from "./templates/layout.js";
+import { minifyCss } from "./utils/css.js";
 import {
 	renderFeedPage,
 	renderHarnessPage,
@@ -53,15 +56,26 @@ function renderRedirectPage(targetUrl) {
 </html>`;
 }
 
-async function bundleStyles(stylesDir, outDir) {
+async function bundleStyles(stylesDir, outDir, { devMode = false } = {}) {
 	const chunks = [];
 	for (const fileName of STYLE_ORDER) {
 		const css = await readFile(path.join(stylesDir, fileName), "utf8");
 		chunks.push(`/* ${fileName} */\n${css}`);
 	}
-	const targetPath = path.join(outDir, "assets", "style.css");
+	const rawCss = `${chunks.join("\n\n")}\n`;
+	const outputCss = devMode ? rawCss : `${minifyCss(rawCss)}\n`;
+	const fileName = devMode
+		? "style.css"
+		: `style.${createHash("sha256").update(outputCss).digest("hex").slice(0, 10)}.css`;
+	const targetPath = path.join(outDir, "assets", fileName);
 	await mkdir(path.dirname(targetPath), { recursive: true });
-	await writeFile(targetPath, `${chunks.join("\n\n")}\n`, "utf8");
+	await writeFile(targetPath, outputCss, "utf8");
+	return {
+		fileName,
+		href: `/assets/${fileName}`,
+		rawBytes: Buffer.byteLength(rawCss, "utf8"),
+		bytes: Buffer.byteLength(outputCss, "utf8"),
+	};
 }
 
 async function copyClientScripts(clientDir, outDir, { devMode = false } = {}) {
@@ -113,10 +127,11 @@ export async function buildSite({
 	]);
 
 	// 5. Bundle CSS & copy ES module client scripts
-	await Promise.all([
-		bundleStyles(siteConfig.paths.stylesDir, outDir),
+	const [styleBundle] = await Promise.all([
+		bundleStyles(siteConfig.paths.stylesDir, outDir, { devMode }),
 		copyClientScripts(siteConfig.paths.clientDir, outDir, { devMode }),
 	]);
+	setDefaultStyleHref(styleBundle.href);
 
 	// 6. Render and write all HTML pages
 	const navExternalUrls = siteConfig.nav.filter((n) => n.external).map((n) => n.href);
@@ -300,6 +315,10 @@ export async function buildSite({
 		tagsCount: content.tags.length,
 		previewsCount: previewMap.size,
 		ogImagesCount: ogImageMap.size,
+		styleFileName: styleBundle.fileName,
+		styleHref: styleBundle.href,
+		styleBytes: styleBundle.bytes,
+		styleRawBytes: styleBundle.rawBytes,
 		durationMs,
 	};
 }

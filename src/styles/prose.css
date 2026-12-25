@@ -189,6 +189,7 @@
 
 .code-block__body {
 	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 }
 
 .code-block pre.shiki {
@@ -237,6 +238,7 @@
 .table-wrap {
 	margin: 1.65rem 0;
 	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-md);
 }
@@ -259,6 +261,12 @@
 	background: var(--bg-elevated);
 	color: var(--text-strong);
 	font-weight: 600;
+	white-space: nowrap;
+}
+
+.prose table :not(pre) > code {
+	white-space: nowrap;
+	word-break: normal;
 }
 
 .prose tbody tr:last-child td {
@@ -519,5 +527,34 @@
 
 	.prose .bookmark-card__image {
 		min-height: 0;
+	}
+}
+
+@media (max-width: 600px) {
+	.prose th,
+	.prose td {
+		padding: 0.55rem 0.7rem;
+		font-size: 0.84rem;
+	}
+
+	.code-block__header {
+		padding: 0.4rem 0.75rem;
+	}
+
+	.code-block__copy {
+		min-height: 2.15rem;
+		padding: 0.3rem 0.75rem;
+		font-size: 0.76rem;
+	}
+
+	.code-block pre.shiki {
+		padding: 0.85rem 0.9rem;
+		font-size: 0.8rem;
+	}
+
+	.code-block pre.is-diff .line.diff.add,
+	.code-block pre.is-diff .line.diff.remove {
+		margin: 0 -0.9rem;
+		padding: 0 0.9rem;
 	}
 }

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { buildSite } from "../src/build.js";
 import { siteConfig } from "../src/config.js";
+import { minifyCss } from "../src/utils/css.js";
 
 const outDir = siteConfig.paths.outDir;
 
@@ -22,6 +24,9 @@ test("builds complete static site without Eleventy", async () => {
 	assert.ok(stats.primaryPostsCount >= 10, `expected >= 10 primary posts, got ${stats.primaryPostsCount}`);
 	assert.ok(stats.tipsCount >= 8, `expected >= 8 tips, got ${stats.tipsCount}`);
 	assert.ok(stats.tagsCount >= 10, `expected >= 10 tags, got ${stats.tagsCount}`);
+
+	assert.match(stats.styleFileName, /^style\.[0-9a-f]{10}\.css$/);
+	assert.ok(stats.styleBytes < stats.styleRawBytes, "expected minified CSS to be smaller than raw CSS");
 
 	const requiredFiles = [
 		"index.html",
@@ -45,7 +50,8 @@ test("builds complete static site without Eleventy", async () => {
 		"robots.txt",
 		"404.html",
 		"sh",
-		"assets/style.css",
+		"_headers",
+		`assets/${stats.styleFileName}`,
 		"assets/app.js",
 		"assets/search-index.json",
 	];
@@ -53,6 +59,27 @@ test("builds complete static site without Eleventy", async () => {
 	for (const rel of requiredFiles) {
 		assert.equal(await fileExists(rel), true, `missing expected output file: ${rel}`);
 	}
+
+	const homeHtml = await readFile(path.join(outDir, "index.html"), "utf8");
+	assert.ok(
+		homeHtml.includes(`<link rel="stylesheet" href="${stats.styleHref}">`),
+		`expected index.html to reference ${stats.styleHref}`
+	);
+
+	const bundledCss = await readFile(path.join(outDir, "assets", stats.styleFileName), "utf8");
+	assert.ok(bundledCss.includes("calc(100vh - 5rem)"), "calc() spaces must be preserved");
+	assert.ok(bundledCss.includes("calc(100vw - 1.5rem)"), "calc() spaces must be preserved");
+	assert.ok(bundledCss.includes("data:image/svg+xml,"), "data-URI SVG must be preserved");
+	assert.ok(bundledCss.includes(".prose :not(pre) > code{"), "descendant combinator before :not() must be preserved");
+
+	const headers = await readFile(path.join(outDir, "_headers"), "utf8");
+	assert.ok(headers.includes("/assets/*"));
+	assert.ok(headers.includes("Cache-Control: public, max-age=31536000, immutable"));
+	assert.ok(headers.includes("X-Content-Type-Options: nosniff"));
+	assert.ok(headers.includes("Referrer-Policy: strict-origin-when-cross-origin"));
+	assert.ok(headers.includes("Permissions-Policy:"));
+	assert.ok(headers.includes("/sh"));
+	assert.ok(headers.includes("Content-Type: text/plain; charset=utf-8"));
 });
 
 test("fixes HTML metadata, bilingual alternates, link previews, and image-compare bugs", async () => {
@@ -103,4 +130,49 @@ test("generates valid Atom, RSS, JSON Feed, Sitemap, and Search Index", async ()
 	assert.ok(searchIndex.some((item) => item.url === "/posts/kitty-codex-workflow/"));
 	assert.ok(searchIndex.some((item) => item.type === "tip"));
 	assert.ok(searchIndex.some((item) => item.type === "harness"));
+});
+
+test("minifyCss safely preserves calc, var, data-URI SVG, media queries, and descendant selectors", () => {
+	const sample = `
+		/* Header comment */
+		@media (min-width: 960px) {
+			.prose :not(pre) > code {
+				max-height: calc(100vh - 5rem);
+				width: min(21rem, calc(100vw - 1.5rem));
+				color: var(--accent, #257480);
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3C/svg%3E");
+				border: 1px/*sep*/solid var(--border);
+			}
+		}
+	`;
+	const min = minifyCss(sample);
+	assert.ok(!min.includes("Header comment"));
+	assert.ok(min.includes("@media (min-width:960px){"));
+	assert.ok(min.includes(".prose :not(pre) > code{"));
+	assert.ok(min.includes("calc(100vh - 5rem)"));
+	assert.ok(min.includes("calc(100vw - 1.5rem)"));
+	assert.ok(min.includes("var(--accent,#257480)"));
+	assert.ok(
+		min.includes(
+			`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3C/svg%3E")`
+		)
+	);
+	assert.ok(min.includes("border:1px solid var(--border)"));
+	assert.ok(!min.includes(";}"));
+});
+
+test("dev mode emits unminified assets/style.css without hash", async () => {
+	const tmpDir = await mkdtemp(path.join(os.tmpdir(), "crane-dev-test-"));
+	try {
+		const stats = await buildSite({ outDir: tmpDir, devMode: true, skipNetworkPreviews: true });
+		assert.equal(stats.styleFileName, "style.css");
+		assert.equal(stats.styleHref, "/assets/style.css");
+		assert.equal(stats.styleBytes, stats.styleRawBytes);
+		const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
+		assert.ok(html.includes('<link rel="stylesheet" href="/assets/style.css">'));
+		const css = await readFile(path.join(tmpDir, "assets", "style.css"), "utf8");
+		assert.ok(css.includes("/* tokens.css */"));
+	} finally {
+		await rm(tmpDir, { recursive: true, force: true });
+	}
 });

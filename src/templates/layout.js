@@ -2,6 +2,12 @@ import { siteConfig } from "../config.js";
 import { absoluteUrl, escapeAttr, escapeHtml, normalizePathname, safeJsonForScript } from "../utils/html.js";
 import { renderSiteChrome } from "./chrome.js";
 
+let defaultStyleHref = "/assets/style.css";
+
+export function setDefaultStyleHref(href) {
+	defaultStyleHref = href || "/assets/style.css";
+}
+
 export function renderBaseLayout({
 	title,
 	description,
@@ -19,6 +25,7 @@ export function renderBaseLayout({
 	linkPreviews = null,
 	devMode = false,
 	hasGallery = false,
+	styleHref = defaultStyleHref,
 }) {
 	const pageTitle = title ? (title === siteConfig.title ? title : `${title} · ${siteConfig.title}`) : siteConfig.title;
 	const pageDescription = description || siteConfig.description;
@@ -80,7 +87,7 @@ export function renderBaseLayout({
 	<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}">
 	${articleMeta}
 	${jsonLdTag}
-	<link rel="stylesheet" href="/assets/style.css">
+	<link rel="stylesheet" href="${escapeAttr(styleHref)}">
 	<script>
 		(() => {
 			try {
