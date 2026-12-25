@@ -190,7 +190,7 @@ export function extractBookmarkUrlsFromHtml(html = "") {
 export async function buildLinkPreviews(content, { refresh = false, skipNetwork = false } = {}) {
 	const previewMap = new Map();
 
-	// 1. Register rich internal previews for all posts, tips, and main pages.
+	// 1. Register rich internal previews for all posts and main pages.
 	const registerInternal = (url, data) => {
 		const normalized = normalizePathname(url);
 		previewMap.set(normalized, data);
@@ -217,15 +217,8 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 		type: "internal",
 		domain: "stonegate.me",
 		title: "Harness — Crane",
-		description: "Prompts and skills synced from stonega/harness.",
-		meta: `${content.harness.prompts.length} prompts · ${content.harness.skills.length} skills`,
-	});
-	registerInternal("/tips/", {
-		type: "internal",
-		domain: "stonegate.me",
-		title: "Tips — Crane",
-		description: "Quick engineering notes across CSS, Flutter, Git, Linux, Shell, TypeScript, and Vue.",
-		meta: `${content.tips.length} topics`,
+		description: "AI tools and coding agents Stone uses every day.",
+		meta: `${(content.harness?.tools || []).length} tools`,
 	});
 	registerInternal("/feed/", {
 		type: "internal",
@@ -247,16 +240,6 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 		});
 	}
 
-	for (const tip of content.tips) {
-		registerInternal(tip.url, {
-			type: "internal",
-			domain: "stonegate.me",
-			title: `${tip.title} Tips`,
-			description: tip.description,
-			meta: "Quick Notes",
-		});
-	}
-
 	// 2. Collect all external preview URLs from content (inline links + standalone bookmark cards).
 	const externalUrls = new Set();
 	const collectFromHtml = (html) => {
@@ -270,9 +253,9 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 
 	collectFromHtml(content.home?.html);
 	for (const post of content.posts || []) collectFromHtml(post.html);
-	for (const tip of content.tips || []) collectFromHtml(tip.html);
-	for (const prompt of content.harness?.prompts || []) externalUrls.add(prompt.url);
-	for (const skill of content.harness?.skills || []) externalUrls.add(skill.url);
+	for (const tool of content.harness?.tools || []) {
+		if (tool.url) externalUrls.add(tool.url);
+	}
 
 	// 3. Load cache
 	let cache = {};
@@ -322,11 +305,6 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 	for (const post of content.posts || []) {
 		if (post.html) {
 			post.html = hydrateBookmarkCards(post.html, previewMap);
-		}
-	}
-	for (const tip of content.tips || []) {
-		if (tip.html) {
-			tip.html = hydrateBookmarkCards(tip.html, previewMap);
 		}
 	}
 

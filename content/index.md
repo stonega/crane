@@ -13,21 +13,7 @@ Hey, I am **Stone**.
 
 ## ✍️
 
-[Kitty Mobile](https://github.com/stonega/kitty-mobile)
-
-Take your Kitty with you. Control desktop Kitty terminal sessions from your phone, beyond LAN.
-
-<img src="/img/kitty-mobile.jpg" alt="Kitty Mobile app snapshot" loading="lazy" decoding="async" class="home-project-shot" />
-
-[Clay Read](https://clayread.com)
-
-The Dedicated App for Physical Book Lovers
-
-<img src="/img/clayread_screenshot.webp" alt="Clay Read app snapshot" width="2558" height="1439" loading="lazy" decoding="async" class="home-project-shot" />
-
-[Tsacdop](https://tsacdop.app)
-
-Enjoy podcast with Tsacdop.
+<!--APPS-->
 
 ## ❤️
 

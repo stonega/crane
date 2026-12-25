@@ -1,4 +1,4 @@
-/* Editorial Prose Styling for Blog Posts & Tips */
+/* Editorial Prose Styling for Blog Posts */
 .prose {
 	font-size: 0.98rem;
 	line-height: 1.9;
@@ -293,25 +293,6 @@
 	font-size: 0.8rem;
 	color: var(--text-muted);
 	text-align: center;
-}
-
-/* Tips list flair */
-.tips__content > ul {
-	list-style: none;
-	padding-left: 0;
-}
-
-.tips__content > ul > li {
-	position: relative;
-	padding-left: 1.65rem;
-	margin-bottom: 0.85rem;
-}
-
-.tips__content > ul > li::before {
-	content: "👉";
-	position: absolute;
-	left: 0;
-	top: 0;
 }
 
 /* GitHub-style Callouts */

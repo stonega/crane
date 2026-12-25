@@ -1,0 +1,84 @@
+{
+  "groups": [
+    {
+      "id": "gnome",
+      "layout": "grid",
+      "label": "GNOME Apps",
+      "items": [
+        {
+          "name": "Cusco",
+          "url": "https://github.com/stonega/cusco",
+          "meta": "GTK 4",
+          "icon": "/img/apps/cusco.webp",
+          "description": "Native GNOME AI chat workspace with artifacts and local tools.",
+          "image": "/img/cusco-screenshot.png",
+          "alt": "Cusco GNOME AI chat app screenshot"
+        },
+        {
+          "name": "Wallshader",
+          "url": "https://github.com/stonega/wallshader",
+          "meta": "GTK 4",
+          "icon": "/img/apps/wallshader.svg",
+          "description": "Native GNOME wallpaper studio for still and animated Paper Shaders.",
+          "image": "/img/wallshader-screenshot.webp",
+          "alt": "Wallshader GNOME wallpaper app screenshot"
+        },
+        {
+          "name": "Pirwa",
+          "url": "https://github.com/stonega/pirwa",
+          "meta": "GTK 4 · libvirt",
+          "icon": "/img/apps/pirwa.svg",
+          "description": "Native GNOME virtual machine manager built with C17, GTK 4, and libvirt.",
+          "image": "/img/pirwa-screenshot.webp",
+          "alt": "Pirwa GNOME virtual machine manager screenshot"
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "layout": "list",
+      "label": "Mobile Apps",
+      "items": [
+        {
+          "name": "Kitty Mobile",
+          "url": "https://github.com/stonega/kitty-mobile",
+          "meta": "iOS · Android",
+          "icon": "/img/apps/kitty-mobile.webp",
+          "description": "Control desktop Kitty terminal sessions from your phone, beyond LAN.",
+          "image": "/img/kitty-mobile.jpg",
+          "alt": "Kitty Mobile app screenshot"
+        },
+        {
+          "name": "Clay Read",
+          "url": "https://clayread.com",
+          "meta": "clayread.com",
+          "icon": "/img/apps/clayread.webp",
+          "description": "The dedicated app for physical book lovers.",
+          "image": "/img/clayread_screenshot.webp",
+          "alt": "Clay Read app screenshot",
+          "transparent": true
+        },
+        {
+          "name": "Lvzhi",
+          "url": "https://lvzhi.life",
+          "meta": "lvzhi.life",
+          "icon": "/img/apps/lvzhi.webp",
+          "description": "A calm, local-first companion for caring for the plants you love."
+        },
+        {
+          "name": "Mame",
+          "meta": "Private",
+          "icon": "/img/apps/mame.webp",
+          "description": "A warm, tactile app for home coffee enthusiasts to collect their coffee bags."
+        },
+        {
+          "name": "Tsacdop",
+          "url": "https://tsacdop.app",
+          "meta": "tsacdop.app",
+          "icon": "/img/apps/tsacdop.webp",
+          "description": "Enjoy podcast with Tsacdop."
+        }
+      ]
+    }
+  ]
+}

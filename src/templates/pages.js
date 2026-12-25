@@ -330,50 +330,35 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 }
 
 export function renderHarnessPage({ harness, gallery, linkPreviews, devMode }) {
-	const syncedLabel = harness.syncedAt ? formatReadableDate(harness.syncedAt, "en") : "Unknown";
-	const repoLink = harness.repo?.url
-		? `Synced from <a href="${escapeAttr(harness.repo.url)}" target="_blank" rel="noopener noreferrer" data-preview-url="${escapeAttr(harness.repo.url)}">${escapeHtml(harness.repo.name)}</a>.`
-		: "";
+	const tools = harness.tools || [];
 
-	const promptsHtml = harness.prompts
-		.map(
-			(prompt) => `<li class="harness-card">
-	<a href="${escapeAttr(prompt.url)}" target="_blank" rel="noopener noreferrer" class="harness-card__title" data-preview-url="${escapeAttr(prompt.url)}">${escapeHtml(prompt.name)} <span aria-hidden="true">↗</span></a>
-	<p class="harness-card__path">${escapeHtml(prompt.path)}</p>
-</li>`
-		)
-		.join("\n");
+	const toolsHtml = tools
+		.map((tool) => {
+			const titleHtml = tool.url
+				? `<a href="${escapeAttr(tool.url)}" target="_blank" rel="noopener noreferrer" class="harness-card__title" data-preview-url="${escapeAttr(tool.url)}">${escapeHtml(tool.name)} <span aria-hidden="true">↗</span></a>`
+				: `<span class="harness-card__title">${escapeHtml(tool.name)}</span>`;
+			const badgeHtml = tool.badge
+				? `<span class="harness-card__badge${tool.highlight ? " is-accent" : ""}">${escapeHtml(tool.badge)}</span>`
+				: "";
 
-	const skillsHtml = harness.skills
-		.map(
-			(skill) => `<li class="harness-card">
-	<a href="${escapeAttr(skill.url)}" target="_blank" rel="noopener noreferrer" class="harness-card__title" data-preview-url="${escapeAttr(skill.url)}">${escapeHtml(skill.name)} <span aria-hidden="true">↗</span></a>
-	<p class="harness-card__path">${escapeHtml(skill.path)}</p>
-</li>`
-		)
+			return `<li class="harness-card">
+	<div class="harness-card__head">
+		${titleHtml}
+		${badgeHtml}
+	</div>
+	${tool.description ? `<p class="harness-card__desc">${escapeHtml(tool.description)}</p>` : ""}
+</li>`;
+		})
 		.join("\n");
 
 	const inner = `<a href="/harness/" class="text-stone">HARNESS</a>
 <section class="page-intro">
-	<h1 class="section-heading">Harness</h1>
-	<p>A collection of prompts and skills I use to support my coding workflow. ${repoLink}</p>
-	<p class="muted-meta">Last synced: <time datetime="${escapeAttr(harness.syncedAt || "")}">${escapeHtml(syncedLabel)}</time></p>
+	<h1 class="section-heading">AI Tools</h1>
+	<p>The AI tools and coding agents I use every day.</p>
 </section>
 
 <section class="harness-section">
-	<div class="harness-section__header">
-		<h2>Prompts</h2>
-		<span class="count-badge">${harness.prompts.length}</span>
-	</div>
-	<ul class="harness-list">${promptsHtml}</ul>
-</section>
-
-<section class="harness-section">
-	<div class="harness-section__header">
-		<h2>Skills</h2>
-		<span class="count-badge">${harness.skills.length}</span>
-	</div>
-	<ul class="harness-list">${skillsHtml}</ul>
+	<ul class="harness-list">${toolsHtml}</ul>
 </section>`;
 
 	const content = renderHomeShell({
@@ -385,7 +370,7 @@ export function renderHarnessPage({ harness, gallery, linkPreviews, devMode }) {
 
 	return renderBaseLayout({
 		title: "Harness",
-		description: "Prompts and skills synced from stonega/harness.",
+		description: "AI tools and coding agents Stone uses every day.",
 		url: "/harness/",
 		bodyClass: "home-body",
 		content,
@@ -522,78 +507,6 @@ ${renderPostListGrouped(tag.posts)}`;
 		content,
 		showDefaultChrome: false,
 		hasGallery: Boolean(gallery?.photos?.length),
-		linkPreviews,
-		devMode,
-	});
-}
-
-export function renderTipsPage({ tips, gallery, linkPreviews, devMode }) {
-	const items = tips
-		.map(
-			(tip) => `<li class="tip-card">
-	<a href="${escapeAttr(tip.url)}" class="tip-card__link" data-preview-url="${escapeAttr(tip.url)}">
-		${tip.icon ? `<img class="tip-card__icon" src="${escapeAttr(tip.icon)}" alt="" width="20" height="20" loading="lazy">` : ""}
-		<div>
-			<span class="tip-card__title">${escapeHtml(tip.title)}</span>
-			<span class="tip-card__desc">${escapeHtml(tip.description)}</span>
-		</div>
-	</a>
-</li>`
-		)
-		.join("\n");
-
-	const inner = `<a href="/" class="text-stone">TIPS</a>
-<section class="page-intro">
-	<p class="page-intro__lead">Short engineering notes and handy commands I keep coming back to.</p>
-</section>
-<ul class="tips-grid">${items}</ul>`;
-
-	const content = renderHomeShell({
-		content: inner,
-		currentUrl: "/tips/",
-		gallery,
-		galleryIndex: 2,
-	});
-
-	return renderBaseLayout({
-		title: "Tips",
-		description: "Quick engineering tips across CSS, Flutter, Git, Linux, Shell, TypeScript, and Vue.",
-		url: "/tips/",
-		bodyClass: "home-body",
-		content,
-		showDefaultChrome: false,
-		hasGallery: Boolean(gallery?.photos?.length),
-		linkPreviews,
-		devMode,
-	});
-}
-
-export function renderTipPage({ tip, linkPreviews, devMode }) {
-	const content = `<div class="post-layout">
-	<article class="post-article tips">
-		<div class="post-topbar">
-			<a href="/tips/" class="text-stone">${escapeHtml(tip.title)}</a>
-		</div>
-		<header class="tip-header">
-			${tip.icon ? `<img class="tip-header__icon" src="${escapeAttr(tip.icon)}" alt="" width="28" height="28">` : ""}
-			<div>
-				<h1 class="post-title">${escapeHtml(tip.title)} Tips</h1>
-				<p class="muted-meta">${escapeHtml(tip.description)}</p>
-			</div>
-		</header>
-		<div class="prose tips__content">
-			${tip.html || "<p class='muted-meta'>Notes coming soon.</p>"}
-		</div>
-	</article>
-</div>`;
-
-	return renderBaseLayout({
-		title: `${tip.title} Tips`,
-		description: tip.description,
-		url: tip.url,
-		bodyClass: "post-body",
-		content,
-		showDefaultChrome: true,
 		linkPreviews,
 		devMode,
 	});

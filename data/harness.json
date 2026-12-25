@@ -1,50 +1,37 @@
 {
-  "repo": {
-    "name": "stonega/harness",
-    "url": "https://github.com/stonega/harness",
-    "branch": "main",
-    "pushedAt": "2026-03-27T03:38:26Z",
-    "updatedAt": "2026-03-27T03:38:29Z"
-  },
-  "syncedAt": "2026-04-02T09:41:41.349Z",
-  "prompts": [
+  "tools": [
     {
-      "name": "velorah-landing-page.md",
-      "path": "prompts/velorah-landing-page.md",
-      "url": "https://github.com/stonega/harness/blob/main/prompts/velorah-landing-page.md",
-      "type": "file"
-    }
-  ],
-  "skills": [
-    {
-      "name": "daily",
-      "path": "skills/daily",
-      "url": "https://github.com/stonega/harness/tree/main/skills/daily",
-      "type": "dir"
+      "name": "Codex",
+      "badge": "$100/mo",
+      "description": "OpenAI's coding agent for terminal-first software engineering.",
+      "url": "https://openai.com/codex/"
     },
     {
-      "name": "deep-review",
-      "path": "skills/deep-review",
-      "url": "https://github.com/stonega/harness/tree/main/skills/deep-review",
-      "type": "dir"
+      "name": "Antigravity with Gemini",
+      "badge": "$100/mo",
+      "description": "Agentic coding workflow powered by Gemini.",
+      "url": "https://antigravity.google/"
     },
     {
-      "name": "design-an-interface",
-      "path": "skills/design-an-interface",
-      "url": "https://github.com/stonega/harness/tree/main/skills/design-an-interface",
-      "type": "dir"
+      "name": "Cusco",
+      "badge": "Built by me",
+      "highlight": true,
+      "description": "A native GNOME AI chat app.",
+      "url": "https://github.com/stonega/cusco"
     },
     {
-      "name": "new-project",
-      "path": "skills/new-project",
-      "url": "https://github.com/stonega/harness/tree/main/skills/new-project",
-      "type": "dir"
+      "name": "Kitty Mobile",
+      "badge": "Built by me",
+      "highlight": true,
+      "description": "Control desktop Kitty terminal sessions (Codex / agy CLI) from your phone, beyond LAN.",
+      "url": "https://github.com/stonega/kitty-mobile"
     },
     {
-      "name": "save-harness",
-      "path": "skills/save-harness",
-      "url": "https://github.com/stonega/harness/tree/main/skills/save-harness",
-      "type": "dir"
+      "name": "Telo",
+      "badge": "Built by me",
+      "highlight": true,
+      "description": "A Telegram bot for working with selected GitHub repositories through AI.",
+      "url": "https://github.com/stonega/telo"
     }
   ]
 }

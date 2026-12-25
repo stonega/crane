@@ -5,7 +5,7 @@ export function generateSearchIndex(content) {
 			title: "Home",
 			description: "Stone — UI developer profile and projects",
 			url: "/",
-			keywords: "stone home profile kitty mobile clay read tsacdop arsenal",
+			keywords: "stone home profile cusco wallshader pirwa kitty mobile clay read tsacdop lvzhi mame arsenal",
 		},
 		{
 			type: "page",
@@ -17,16 +17,9 @@ export function generateSearchIndex(content) {
 		{
 			type: "page",
 			title: "Harness",
-			description: "Prompts and skills synced from stonega/harness",
+			description: "AI tools and coding agents I use every day",
 			url: "/harness/",
-			keywords: "harness prompts skills coding workflow",
-		},
-		{
-			type: "page",
-			title: "Tips",
-			description: "Engineering quick notes and snippets",
-			url: "/tips/",
-			keywords: "tips notes snippets",
+			keywords: "harness ai tools codex antigravity gemini cusco kitty mobile telo",
 		},
 		{
 			type: "page",
@@ -50,16 +43,6 @@ export function generateSearchIndex(content) {
 		});
 	}
 
-	for (const tip of content.tips) {
-		items.push({
-			type: "tip",
-			title: `${tip.title} Tips`,
-			description: tip.description,
-			url: tip.url,
-			keywords: `${tip.title} ${tip.plainText.slice(0, 200)}`,
-		});
-	}
-
 	for (const tag of content.tags) {
 		items.push({
 			type: "tag",
@@ -70,25 +53,14 @@ export function generateSearchIndex(content) {
 		});
 	}
 
-	for (const prompt of content.harness.prompts) {
+	for (const tool of content.harness?.tools || []) {
 		items.push({
 			type: "harness",
-			title: prompt.name,
-			description: prompt.path,
-			url: prompt.url,
-			external: true,
-			keywords: `prompt harness ${prompt.name}`,
-		});
-	}
-
-	for (const skill of content.harness.skills) {
-		items.push({
-			type: "harness",
-			title: skill.name,
-			description: skill.path,
-			url: skill.url,
-			external: true,
-			keywords: `skill harness ${skill.name}`,
+			title: tool.name,
+			description: [tool.badge, tool.description].filter(Boolean).join(" · "),
+			url: tool.url || "/harness/",
+			external: Boolean(tool.url),
+			keywords: `ai tool harness ${tool.name} ${tool.badge || ""} ${tool.description || ""}`,
 		});
 	}
 

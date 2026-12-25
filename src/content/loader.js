@@ -4,7 +4,7 @@ import { parseFrontmatter } from "../utils/frontmatter.js";
 import { z } from "zod";
 import { siteConfig } from "../config.js";
 import { estimateReadingTime, formatIsoDate, parseDate, parseOptionalDate } from "../utils/date.js";
-import { normalizePathname, stripHtml } from "../utils/html.js";
+import { escapeAttr, escapeHtml, normalizePathname, stripHtml } from "../utils/html.js";
 import { slugifyAscii } from "../utils/slug.js";
 
 const postFrontmatterSchema = z.object({
@@ -17,15 +17,6 @@ const postFrontmatterSchema = z.object({
 	cover: z.string().optional(),
 	lang: z.string().optional(),
 	isTranslation: z.boolean().optional().default(false),
-	draft: z.boolean().optional().default(false),
-});
-
-const tipFrontmatterSchema = z.object({
-	title: z.string().min(1),
-	date: z.union([z.string(), z.date()]).optional(),
-	description: z.string().optional().default(""),
-	permalink: z.string().optional(),
-	icon: z.string().optional().default(""),
 	draft: z.boolean().optional().default(false),
 });
 
@@ -198,13 +189,116 @@ export function attachBacklinks(posts, { siteUrl = siteConfig.url } = {}) {
 	return posts;
 }
 
+const GROUP_ICONS = {
+	gnome: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5" stroke-linecap="round"/></svg>`,
+	mobile: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.75" width="8" height="12.5" rx="1.75"/><path d="M7 11.75h2" stroke-linecap="round"/></svg>`,
+};
+
+async function renderAppMedia(srcPath, alt, imagePipeline, { className = "", lightbox = true } = {}) {
+	if (!srcPath) return "";
+	const localPath = imagePipeline.resolveLocalPath(srcPath, null);
+	const processed = localPath ? await imagePipeline.processLocalImage(localPath) : null;
+	const src = processed ? processed.src : srcPath;
+	const widthAttr = processed?.width ? ` width="${processed.width}"` : "";
+	const heightAttr = processed?.height ? ` height="${processed.height}"` : "";
+	const clsAttr = className ? ` class="${escapeAttr(className)}"` : "";
+	const lbAttr = lightbox ? ' data-lightbox="true"' : "";
+	const imgTag = `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${widthAttr}${heightAttr}${clsAttr} loading="lazy" decoding="async"${lbAttr}>`;
+	if (processed?.webpSrc) {
+		return `<picture><source type="image/webp" srcset="${escapeAttr(processed.webpSrc)}">${imgTag}</picture>`;
+	}
+	return imgTag;
+}
+
+async function renderAppsShowcase(appsData, imagePipeline) {
+	const groups = appsData?.groups || [];
+	if (!groups.length) return "";
+
+	const groupHtmlList = [];
+	for (const group of groups) {
+		const isGrid = group.layout === "grid";
+		const cards = [];
+
+		for (const app of group.items || []) {
+			const titleHtml = app.url
+				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-card__title" data-preview-url="${escapeAttr(app.url)}">${escapeHtml(app.name)}<span class="app-card__arrow" aria-hidden="true">↗</span></a>`
+				: `<span class="app-card__title">${escapeHtml(app.name)}</span>`;
+
+			const isMuted = (app.meta || "").toLowerCase() === "private";
+			const metaHtml = app.meta
+				? `<span class="app-card__meta${isMuted ? " is-muted" : ""}">${escapeHtml(app.meta)}</span>`
+				: "";
+
+			const iconHtml = app.icon
+				? `<div class="app-card__icon">${await renderAppMedia(app.icon, `${app.name} icon`, imagePipeline, { lightbox: false })}</div>`
+				: "";
+
+			if (isGrid) {
+				const stageHtml = app.image
+					? `<div class="app-card__stage">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
+					: "";
+				cards.push(`<article class="app-card app-card--desktop">
+	${stageHtml}
+	<div class="app-card__body">
+		<div class="app-card__row">
+			${iconHtml}
+			<div class="app-card__info">
+				<div class="app-card__head">
+					${titleHtml}
+					${metaHtml}
+				</div>
+				${app.description ? `<p class="app-card__desc">${escapeHtml(app.description)}</p>` : ""}
+			</div>
+		</div>
+	</div>
+</article>`);
+			} else {
+				const thumbHtml = app.image
+					? `<div class="app-card__thumb${app.transparent ? " is-transparent" : ""}" title="Preview screenshot">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
+					: "";
+				cards.push(`<article class="app-card app-card--mobile">
+	${iconHtml}
+	<div class="app-card__info">
+		<div class="app-card__head">
+			${titleHtml}
+			${metaHtml}
+		</div>
+		${app.description ? `<p class="app-card__desc">${escapeHtml(app.description)}</p>` : ""}
+	</div>
+	${thumbHtml}
+</article>`);
+			}
+		}
+
+		const glyph = GROUP_ICONS[group.id] || "";
+		groupHtmlList.push(`<section class="app-group app-group--${escapeAttr(group.id)}" aria-labelledby="apps-${escapeAttr(group.id)}">
+	<div class="app-group__header">
+		<h3 class="app-group__title" id="apps-${escapeAttr(group.id)}">${glyph}<span>${escapeHtml(group.label)}</span></h3>
+		<span class="app-group__count">${(group.items || []).length}</span>
+	</div>
+	<div class="${isGrid ? "app-grid app-grid--desktop" : "app-list app-list--mobile"}">
+		${cards.join("\n")}
+	</div>
+</section>`);
+	}
+
+	return `<div class="app-showcase">${groupHtmlList.join("\n")}</div>`;
+}
+
 export async function loadAllContent(markdownRenderer, { includeDrafts = false } = {}) {
 	const blogDir = path.join(siteConfig.paths.contentDir, "blog");
-	const tipsDir = path.join(siteConfig.paths.contentDir, "tips");
 	const homeFile = path.join(siteConfig.paths.contentDir, "index.md");
 	const harnessFile = path.join(siteConfig.paths.dataDir, "harness.json");
+	const appsFile = path.join(siteConfig.paths.dataDir, "apps.json");
 
-	// 1. Load Home content
+	// 1. Load Home content & Apps Showcase
+	let appsData = { groups: [] };
+	try {
+		appsData = JSON.parse(await readFile(appsFile, "utf8"));
+	} catch {
+		// Apps data optional.
+	}
+
 	const homeRaw = await readFile(homeFile, "utf8");
 	const homeParsed = parseFrontmatter(homeRaw);
 	const homeRendered = await markdownRenderer.render(homeParsed.content, {
@@ -212,10 +306,12 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 		enableHeadingAnchors: false,
 		enableLightbox: true,
 	});
+	const appsHtml = await renderAppsShowcase(appsData, markdownRenderer.imagePipeline);
+	const homeHtml = homeRendered.html.replace("<!--APPS-->", appsHtml);
 	const home = {
 		title: homeParsed.data.title || siteConfig.title,
 		description: homeParsed.data.description || siteConfig.description,
-		html: homeRendered.html,
+		html: homeHtml,
 		url: "/",
 	};
 
@@ -344,38 +440,8 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 	}
 	const tags = [...tagMap.values()].sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name));
 
-	// 4. Load Tips
-	const tipFiles = await walkMarkdownFiles(tipsDir);
-	const tips = [];
-	for (const filePath of tipFiles) {
-		const raw = await readFile(filePath, "utf8");
-		const parsed = parseFrontmatter(raw);
-		const data = tipFrontmatterSchema.parse(parsed.data);
-		if (data.draft && !includeDrafts) continue;
-
-		const stem = path.basename(filePath, ".md");
-		const url = resolvePermalink(data.permalink, data.title, "tips", stem);
-		const rendered = await markdownRenderer.render(parsed.content, {
-			sourceFilePath: filePath,
-			enableHeadingAnchors: false,
-			enableLightbox: true,
-		});
-
-		tips.push({
-			type: "tip",
-			title: data.title,
-			date: data.date ? parseDate(data.date) : null,
-			description: data.description || `${data.title} tips.`,
-			icon: data.icon,
-			url,
-			html: rendered.html,
-			plainText: stripHtml(rendered.html),
-		});
-	}
-	tips.sort((a, b) => a.title.localeCompare(b.title));
-
-	// 5. Load Harness Data
-	let harness = { repo: null, syncedAt: "", prompts: [], skills: [] };
+	// 4. Load Harness Data
+	let harness = { tools: [] };
 	try {
 		harness = JSON.parse(await readFile(harnessFile, "utf8"));
 	} catch {
@@ -387,7 +453,6 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 		posts,
 		primaryPosts,
 		tags,
-		tips,
 		harness,
 	};
 }

@@ -120,7 +120,7 @@ export function renderBaseLayout({
 					type="search"
 					class="search-dialog__input"
 					id="crane-search-input"
-					placeholder="Search posts, tips, tags, harness..."
+					placeholder="Search posts, tags, harness..."
 					autocomplete="off"
 					spellcheck="false"
 				>

@@ -132,7 +132,7 @@ test("handles comments, CRLF, BOM, empty frontmatter, missing frontmatter, and p
 	assert.equal(invalidDate.data.date, "2025-02-30");
 });
 
-test("parses all existing blog posts, tips, and home page identically to expected schema", async () => {
+test("parses all existing blog posts and home page identically to expected schema", async () => {
 	const homePath = path.join(siteConfig.paths.contentDir, "index.md");
 	const homeParsed = parseFrontmatter(await readFile(homePath, "utf8"));
 	assert.equal(homeParsed.data.title, "Stone");
@@ -183,22 +183,4 @@ test("parses all existing blog posts, tips, and home page identically to expecte
 	assert.equal(reactPost.data.date, "2021-10-22");
 	assert.deepEqual(reactPost.data.tags, ["react", "translate"]);
 	assert.ok(!reactPost.content.includes("beta.reactjs.org"));
-
-	const tipFiles = await walkMarkdownFiles(path.join(siteConfig.paths.contentDir, "tips"));
-	assert.ok(tipFiles.length >= 8, `expected >= 8 tip markdown files, got ${tipFiles.length}`);
-
-	for (const filePath of tipFiles) {
-		const raw = await readFile(filePath, "utf8");
-		const parsed = parseFrontmatter(raw);
-		const rel = path.relative(siteConfig.paths.contentDir, filePath).replace(/\\/g, "/");
-		assert.equal(typeof parsed.data.title, "string", `${rel}: tip title must be string`);
-		assert.equal(typeof parsed.data.icon, "string", `${rel}: tip icon must be string`);
-		assert.ok(parsed.data.icon.startsWith("https://"), `${rel}: tip icon URL should be preserved`);
-		assert.equal(typeof parsed.content, "string", `${rel}: tip content should be string`);
-		if (rel === "tips/life.md") {
-			assert.equal(parsed.content, "", "tips/life.md closes frontmatter at EOF with empty body");
-		} else {
-			assert.ok(parsed.content.trim().length > 0, `${rel}: tip body should be non-empty`);
-		}
-	}
 });

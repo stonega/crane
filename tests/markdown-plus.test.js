@@ -156,7 +156,6 @@ test("renders and hydrates standalone :::card bookmark link cards without lightb
 			},
 		],
 		primaryPosts: [],
-		tips: [],
 		harness: { prompts: [], skills: [] },
 	};
 	await buildLinkPreviews(mockContent, { skipNetwork: true });

@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { buildSite } from "../src/build.js";
 import { siteConfig } from "../src/config.js";
+import { renderPostPage } from "../src/templates/pages.js";
 import { minifyCss } from "../src/utils/css.js";
 
 const outDir = siteConfig.paths.outDir;
@@ -22,7 +23,6 @@ test("builds complete static site without Eleventy", async () => {
 	const stats = await buildSite({ skipNetworkPreviews: true });
 	assert.ok(stats.postsCount >= 20, `expected >= 20 bilingual posts, got ${stats.postsCount}`);
 	assert.ok(stats.primaryPostsCount >= 10, `expected >= 10 primary posts, got ${stats.primaryPostsCount}`);
-	assert.ok(stats.tipsCount >= 8, `expected >= 8 tips, got ${stats.tipsCount}`);
 	assert.ok(stats.tagsCount >= 10, `expected >= 10 tags, got ${stats.tagsCount}`);
 
 	assert.match(stats.styleFileName, /^style\.[0-9a-f]{10}\.css$/);
@@ -37,8 +37,6 @@ test("builds complete static site without Eleventy", async () => {
 		"feed/feed.xml",
 		"feed/rss.xml",
 		"feed/feed.json",
-		"tips/index.html",
-		"tips/git/index.html",
 		"tags/index.html",
 		"tags/arsenal/index.html",
 		"posts/the-morning-arsenal-won-the-league/index.html",
@@ -100,6 +98,18 @@ test("fixes HTML metadata, bilingual alternates, link previews, and image-compar
 	assert.ok(kittyHtml.includes('data-preview-url="/posts/my-2024-review/"'));
 	assert.ok(kittyHtml.includes('id="crane-link-previews"'));
 	assert.ok(kittyHtml.includes('data-giscus'));
+	assert.ok(
+		kittyHtml.includes('<li class="post-updated">编辑于 <time datetime="2026-12-25">2026年12月25日</time></li>')
+	);
+	assert.ok(kittyHtml.includes('<meta property="article:modified_time" content="2026-12-25T00:00:00.000Z">'));
+	assert.ok(kittyHtml.includes('"dateModified":"2026-12-25T00:00:00.000Z"'));
+
+	const kittyEnHtml = await readFile(path.join(outDir, "posts/kitty-codex-workflow/en/index.html"), "utf8");
+	assert.ok(
+		kittyEnHtml.includes('<li class="post-updated">Updated <time datetime="2026-12-25">25 December 2026</time></li>')
+	);
+	assert.ok(kittyEnHtml.includes('<meta property="article:modified_time" content="2026-12-25T00:00:00.000Z">'));
+	assert.ok(kittyEnHtml.includes('"dateModified":"2026-12-25T00:00:00.000Z"'));
 
 	const holidayHtml = await readFile(path.join(outDir, "posts/2025-spring-festival-holiday/index.html"), "utf8");
 	assert.ok(holidayHtml.includes("<image-compare"));
@@ -112,12 +122,17 @@ test("fixes HTML metadata, bilingual alternates, link previews, and image-compar
 	assert.ok(arsenalHtml.includes("/tags/arsenal/"));
 	assert.ok(arsenalHtml.includes("/tags/life/"));
 	assert.ok(!arsenalHtml.includes("/tags/life-arsenal/"));
+	assert.ok(!arsenalHtml.includes('class="post-updated"'));
+	assert.ok(!arsenalHtml.includes('property="article:modified_time"'));
+	assert.ok(!arsenalHtml.includes('"dateModified"'));
 });
 
 test("generates valid Atom, RSS, JSON Feed, Sitemap, and Search Index", async () => {
 	const atom = await readFile(path.join(outDir, "feed/feed.xml"), "utf8");
 	assert.ok(atom.includes("<feed xmlns=\"http://www.w3.org/2005/Atom\""));
 	assert.ok(atom.includes("https://stonegate.me/posts/kitty-codex-workflow/"));
+	assert.ok(atom.includes("<published>2026-11-12T00:00:00.000Z</published>"));
+	assert.ok(atom.includes("<updated>2026-12-25T00:00:00.000Z</updated>"));
 
 	const rss = await readFile(path.join(outDir, "feed/rss.xml"), "utf8");
 	assert.ok(rss.includes("<rss version=\"2.0\""));
@@ -125,10 +140,17 @@ test("generates valid Atom, RSS, JSON Feed, Sitemap, and Search Index", async ()
 	const jsonFeed = JSON.parse(await readFile(path.join(outDir, "feed/feed.json"), "utf8"));
 	assert.equal(jsonFeed.version, "https://jsonfeed.org/version/1.1");
 	assert.ok(jsonFeed.items.length >= 10);
+	const kittyFeedItem = jsonFeed.items.find((item) => item.url === "https://stonegate.me/posts/kitty-codex-workflow/");
+	assert.equal(kittyFeedItem?.date_modified, "2026-12-25T00:00:00.000Z");
+
+	const sitemap = await readFile(path.join(outDir, "sitemap.xml"), "utf8");
+	assert.ok(
+		sitemap.includes("<loc>https://stonegate.me/posts/kitty-codex-workflow/</loc>\n\t\t<lastmod>2026-12-25</lastmod>")
+	);
 
 	const searchIndex = JSON.parse(await readFile(path.join(outDir, "assets/search-index.json"), "utf8"));
 	assert.ok(searchIndex.some((item) => item.url === "/posts/kitty-codex-workflow/"));
-	assert.ok(searchIndex.some((item) => item.type === "tip"));
+	assert.ok(!searchIndex.some((item) => item.type === "tip"));
 	assert.ok(searchIndex.some((item) => item.type === "harness"));
 });
 
@@ -159,6 +181,34 @@ test("minifyCss safely preserves calc, var, data-URI SVG, media queries, and des
 	);
 	assert.ok(min.includes("border:1px solid var(--border)"));
 	assert.ok(!min.includes(";}"));
+});
+
+test("renderPostPage omits edited time when updated matches or precedes date", () => {
+	const sameDayPost = {
+		title: "Test Post",
+		url: "/posts/test-post/",
+		lang: "zh-CN",
+		date: new Date("2026-12-25T00:00:00.000Z"),
+		dateIso: "2026-12-25",
+		updated: new Date("2026-12-25T00:00:00.000Z"),
+		updatedIso: "2026-12-25",
+		tags: ["notes"],
+		primaryTag: "notes",
+		description: "desc",
+		cover: null,
+		translations: [],
+		toc: [],
+		html: "<p>Hello</p>",
+		readingTime: { label: "约 1 分钟阅读", shortLabel: "1 分钟", wordCount: 10 },
+		backlinks: [],
+		relatedPosts: [],
+		prevPost: null,
+		nextPost: null,
+	};
+	const html = renderPostPage({ post: sameDayPost, linkPreviews: {}, devMode: false });
+	assert.ok(!html.includes('class="post-updated"'));
+	assert.ok(!html.includes('property="article:modified_time"'));
+	assert.ok(!html.includes('"dateModified"'));
 });
 
 test("dev mode emits unminified assets/style.css without hash", async () => {

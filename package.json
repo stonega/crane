@@ -9,7 +9,7 @@
 		"sync:gallery": "node scripts/sync-gallery.mjs",
 		"sync:previews": "node src/build.js --refresh-previews",
 		"build:site": "node src/build.js",
-		"build": "node scripts/sync-gallery.mjs && node scripts/sync-harness.mjs && node src/build.js",
+		"build": "node scripts/sync-gallery.mjs && node src/build.js",
 		"dev": "node src/dev.js",
 		"start": "node src/dev.js",
 		"test": "node --test --test-concurrency=1 tests/*.test.js"

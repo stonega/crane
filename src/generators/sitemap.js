@@ -8,7 +8,6 @@ export function generateSitemap(content) {
 		{ loc: "/", lastmod: today },
 		{ loc: "/write/", lastmod: content.primaryPosts[0]?.dateIso || today },
 		{ loc: "/harness/", lastmod: content.harness.syncedAt ? formatIsoDate(content.harness.syncedAt) : today },
-		{ loc: "/tips/", lastmod: today },
 		{ loc: "/tags/", lastmod: today },
 		{ loc: "/feed/", lastmod: today },
 	];
@@ -21,13 +20,6 @@ export function generateSitemap(content) {
 				post.translations.length > 1
 					? post.translations.map((t) => ({ lang: t.lang, url: t.url }))
 					: [],
-		});
-	}
-
-	for (const tip of content.tips) {
-		urls.push({
-			loc: tip.url,
-			lastmod: tip.date ? formatIsoDate(tip.date) : today,
 		});
 	}
 

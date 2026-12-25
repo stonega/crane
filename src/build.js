@@ -25,8 +25,6 @@ import {
 	renderPostPage,
 	renderTagPage,
 	renderTagsPage,
-	renderTipPage,
-	renderTipsPage,
 	renderWritePage,
 } from "./templates/pages.js";
 
@@ -204,9 +202,7 @@ export async function buildSite({
 	// Harness
 	const harnessUrls = [
 		...navExternalUrls,
-		...(content.harness.repo?.url ? [content.harness.repo.url] : []),
-		...content.harness.prompts.map((p) => p.url),
-		...content.harness.skills.map((s) => s.url),
+		...(content.harness?.tools || []).map((t) => t.url).filter(Boolean),
 	];
 	pageWrites.push(
 		writePage(
@@ -264,35 +260,6 @@ export async function buildSite({
 		);
 	}
 
-	// Tips directory & tip pages
-	const tipsPreviewUrls = [...content.tips.map((t) => t.url), ...navExternalUrls];
-	pageWrites.push(
-		writePage(
-			outDir,
-			"/tips/",
-			renderTipsPage({
-				tips: content.tips,
-				gallery,
-				linkPreviews: pickPreviewsForHtml("", previewMap, tipsPreviewUrls),
-				devMode,
-			})
-		)
-	);
-
-	for (const tip of content.tips) {
-		pageWrites.push(
-			writePage(
-				outDir,
-				tip.url,
-				renderTipPage({
-					tip,
-					linkPreviews: pickPreviewsForHtml(tip.html, previewMap, navExternalUrls),
-					devMode,
-				})
-			)
-		);
-	}
-
 	// 404 page
 	pageWrites.push(writePage(outDir, "/404.html", renderNotFoundPage({ gallery, devMode })));
 
@@ -311,7 +278,6 @@ export async function buildSite({
 	return {
 		postsCount: content.posts.length,
 		primaryPostsCount: content.primaryPosts.length,
-		tipsCount: content.tips.length,
 		tagsCount: content.tags.length,
 		previewsCount: previewMap.size,
 		ogImagesCount: ogImageMap.size,
@@ -332,6 +298,6 @@ if (isCli) {
 		includeDrafts: args.has("--drafts"),
 	});
 	console.log(
-		`[crane] Built ${stats.postsCount} posts (${stats.primaryPostsCount} primary), ${stats.tipsCount} tips, ${stats.tagsCount} tags, ${stats.previewsCount} link previews in ${stats.durationMs}ms`
+		`[crane] Built ${stats.postsCount} posts (${stats.primaryPostsCount} primary), ${stats.tagsCount} tags, ${stats.previewsCount} link previews in ${stats.durationMs}ms`
 	);
 }

@@ -7,7 +7,7 @@ Stone's personal site (`https://stonegate.me/`), powered by a bespoke zero-frame
 - `src/build.js`: Custom static site build pipeline outputting to `_site/`.
 - `src/dev.js`: Built-in local dev server with file watching and SSE live reload.
 - `src/content/`: Content loader (`zod` validation), Markdown + Shiki dual-theme renderer, `sharp` image optimization pipeline, R2 gallery loader, and build-time link preview metadata extractor.
-- `src/templates/`: Pure HTML template modules (Home, Write, Post, Harness, Tips, Tags, Feed, 404).
+- `src/templates/`: Pure HTML template modules (Home, Writing, Post, Harness, Tags, Feed, 404).
 - `src/generators/`: Atom 1.0, RSS 2.0, JSON Feed 1.1, Sitemap (with `hreflang`), `robots.txt`, and Command Palette search index.
 - `src/styles/`: Modular CSS tokens, base, layout, editorial prose, and interactive component styles.
 - `src/client/`: Zero-bundler ES modules for circular View Transition theme toggle, hover/focus link previews, `⌘K` command palette, reading progress, TOC scroll-spy, image lightbox, `<image-compare>`, code copy, and lazy Giscus comments.
