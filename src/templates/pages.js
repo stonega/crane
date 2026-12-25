@@ -131,7 +131,7 @@ ${renderPostListGrouped(primaryPosts, { showFilters: true, allTags: tags })}`;
 	});
 }
 
-export function renderPostPage({ post, linkPreviews, devMode }) {
+export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) {
 	const isEn = post.lang === "en";
 	const dateText = formatReadableDate(post.date, post.lang);
 	const wordLabel = isEn
@@ -273,13 +273,15 @@ export function renderPostPage({ post, linkPreviews, devMode }) {
 		alternates.push({ lang: "x-default", url: primaryAlt.url });
 	}
 
+	const resolvedCover = post.cover || ogImage || null;
+
 	return renderBaseLayout({
 		title: post.title,
 		description: post.description,
 		url: post.url,
 		lang: post.lang,
 		bodyClass: "post-body",
-		cover: post.cover,
+		cover: resolvedCover,
 		ogType: "article",
 		publishedTime: post.date.toISOString(),
 		tags: post.tags,
@@ -296,7 +298,7 @@ export function renderPostPage({ post, linkPreviews, devMode }) {
 			datePublished: post.date.toISOString(),
 			inLanguage: post.lang,
 			url: absoluteUrl(post.url, siteConfig.url),
-			image: absoluteUrl(post.cover || siteConfig.ogImage, siteConfig.url),
+			image: absoluteUrl(resolvedCover || siteConfig.ogImage, siteConfig.url),
 			author: {
 				"@type": "Person",
 				name: siteConfig.author.name,

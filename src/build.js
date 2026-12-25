@@ -11,6 +11,7 @@ import { buildLinkPreviews, pickPreviewsForHtml } from "./content/link-previews.
 import { loadAllContent } from "./content/loader.js";
 import { MarkdownRenderer } from "./content/markdown.js";
 import { generateAtomFeed, generateJsonFeed, generateRssFeed } from "./generators/feeds.js";
+import { generatePostOgImages } from "./generators/og-images.js";
 import { generateSearchIndex } from "./generators/search-index.js";
 import { generateRobotsTxt, generateSitemap } from "./generators/sitemap.js";
 import {
@@ -102,11 +103,14 @@ export async function buildSite({
 		loadGallery(imagePipeline),
 	]);
 
-	// 4. Build link preview metadata (internal + cached/fetched external OG previews)
-	const previewMap = await buildLinkPreviews(content, {
-		refresh: refreshPreviews,
-		skipNetwork: skipNetworkPreviews,
-	});
+	// 4. Build link preview metadata & dynamic OG cover images for posts without custom covers
+	const [previewMap, ogImageMap] = await Promise.all([
+		buildLinkPreviews(content, {
+			refresh: refreshPreviews,
+			skipNetwork: skipNetworkPreviews,
+		}),
+		generatePostOgImages(content.posts, { outDir }),
+	]);
 
 	// 5. Bundle CSS & copy ES module client scripts
 	await Promise.all([
@@ -173,6 +177,7 @@ export async function buildSite({
 				post.url,
 				renderPostPage({
 					post,
+					ogImage: ogImageMap.get(post.url) || null,
 					linkPreviews: pickPreviewsForHtml(post.html, previewMap, extraUrls),
 					devMode,
 				})
@@ -293,6 +298,7 @@ export async function buildSite({
 		tipsCount: content.tips.length,
 		tagsCount: content.tags.length,
 		previewsCount: previewMap.size,
+		ogImagesCount: ogImageMap.size,
 		durationMs,
 	};
 }
