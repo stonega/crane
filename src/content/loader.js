@@ -4,7 +4,7 @@ import { parseFrontmatter } from "../utils/frontmatter.js";
 import { z } from "zod";
 import { siteConfig } from "../config.js";
 import { estimateReadingTime, formatIsoDate, parseDate, parseOptionalDate } from "../utils/date.js";
-import { escapeAttr, escapeHtml, normalizePathname, stripHtml } from "../utils/html.js";
+import { escapeAttr, escapeHtml, EXTERNAL_LINK_ICON, normalizePathname, stripHtml } from "../utils/html.js";
 import { slugifyAscii } from "../utils/slug.js";
 
 const postFrontmatterSchema = z.object({
@@ -192,6 +192,7 @@ export function attachBacklinks(posts, { siteUrl = siteConfig.url } = {}) {
 const GROUP_ICONS = {
 	gnome: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5" stroke-linecap="round"/></svg>`,
 	mobile: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.75" width="8" height="12.5" rx="1.75"/><path d="M7 11.75h2" stroke-linecap="round"/></svg>`,
+	web: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2a9.5 9.5 0 0 1 0 12M8 2a9.5 9.5 0 0 0 0 12"/></svg>`,
 };
 
 async function renderAppMedia(srcPath, alt, imagePipeline, { className = "", lightbox = true } = {}) {
@@ -216,12 +217,11 @@ async function renderAppsShowcase(appsData, imagePipeline) {
 
 	const groupHtmlList = [];
 	for (const group of groups) {
-		const isGrid = group.layout === "grid";
 		const cards = [];
 
 		for (const app of group.items || []) {
 			const titleHtml = app.url
-				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-card__title" data-preview-url="${escapeAttr(app.url)}">${escapeHtml(app.name)}<span class="app-card__arrow" aria-hidden="true">↗</span></a>`
+				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-card__title" data-preview-url="${escapeAttr(app.url)}">${escapeHtml(app.name)}${EXTERNAL_LINK_ICON}</a>`
 				: `<span class="app-card__title">${escapeHtml(app.name)}</span>`;
 
 			const isMuted = (app.meta || "").toLowerCase() === "private";
@@ -233,30 +233,11 @@ async function renderAppsShowcase(appsData, imagePipeline) {
 				? `<div class="app-card__icon">${await renderAppMedia(app.icon, `${app.name} icon`, imagePipeline, { lightbox: false })}</div>`
 				: "";
 
-			if (isGrid) {
-				const stageHtml = app.image
-					? `<div class="app-card__stage">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
-					: "";
-				cards.push(`<article class="app-card app-card--desktop">
-	${stageHtml}
-	<div class="app-card__body">
-		<div class="app-card__row">
-			${iconHtml}
-			<div class="app-card__info">
-				<div class="app-card__head">
-					${titleHtml}
-					${metaHtml}
-				</div>
-				${app.description ? `<p class="app-card__desc">${escapeHtml(app.description)}</p>` : ""}
-			</div>
-		</div>
-	</div>
-</article>`);
-			} else {
-				const thumbHtml = app.image
-					? `<div class="app-card__thumb${app.transparent ? " is-transparent" : ""}" title="Preview screenshot">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
-					: "";
-				cards.push(`<article class="app-card app-card--mobile">
+			const thumbHtml = app.image
+				? `<div class="app-card__thumb${app.transparent ? " is-transparent" : ""}" title="Preview screenshot">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
+				: "";
+
+			cards.push(`<article class="app-card app-card--row">
 	${iconHtml}
 	<div class="app-card__info">
 		<div class="app-card__head">
@@ -267,16 +248,14 @@ async function renderAppsShowcase(appsData, imagePipeline) {
 	</div>
 	${thumbHtml}
 </article>`);
-			}
 		}
 
 		const glyph = GROUP_ICONS[group.id] || "";
 		groupHtmlList.push(`<section class="app-group app-group--${escapeAttr(group.id)}" aria-labelledby="apps-${escapeAttr(group.id)}">
 	<div class="app-group__header">
 		<h3 class="app-group__title" id="apps-${escapeAttr(group.id)}">${glyph}<span>${escapeHtml(group.label)}</span></h3>
-		<span class="app-group__count">${(group.items || []).length}</span>
 	</div>
-	<div class="${isGrid ? "app-grid app-grid--desktop" : "app-list app-list--mobile"}">
+	<div class="app-list">
 		${cards.join("\n")}
 	</div>
 </section>`);

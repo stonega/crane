@@ -3,12 +3,14 @@
     {
       "name": "Codex",
       "badge": "$100/mo",
+      "icon": "/img/apps/codex.svg",
       "description": "OpenAI's coding agent for terminal-first software engineering.",
       "url": "https://openai.com/codex/"
     },
     {
       "name": "Antigravity with Gemini",
       "badge": "$100/mo",
+      "icon": "/img/apps/gemini.svg",
       "description": "Agentic coding workflow powered by Gemini.",
       "url": "https://antigravity.google/"
     },
@@ -16,6 +18,7 @@
       "name": "Cusco",
       "badge": "Built by me",
       "highlight": true,
+      "icon": "/img/apps/cusco.webp",
       "description": "A native GNOME AI chat app.",
       "url": "https://github.com/stonega/cusco"
     },
@@ -23,6 +26,7 @@
       "name": "Kitty Mobile",
       "badge": "Built by me",
       "highlight": true,
+      "icon": "/img/apps/kitty-mobile.webp",
       "description": "Control desktop Kitty terminal sessions (Codex / agy CLI) from your phone, beyond LAN.",
       "url": "https://github.com/stonega/kitty-mobile"
     },
@@ -30,6 +34,7 @@
       "name": "Telo",
       "badge": "Built by me",
       "highlight": true,
+      "icon": "/img/apps/telo.svg",
       "description": "A Telegram bot for working with selected GitHub repositories through AI.",
       "url": "https://github.com/stonega/telo"
     }

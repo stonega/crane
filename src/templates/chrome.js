@@ -1,5 +1,5 @@
 import { siteConfig } from "../config.js";
-import { escapeAttr, escapeHtml, normalizePathname } from "../utils/html.js";
+import { escapeAttr, escapeHtml, EXTERNAL_LINK_ICON, normalizePathname } from "../utils/html.js";
 
 export function renderSiteChrome(currentUrl = "/") {
 	const current = normalizePathname(currentUrl);
@@ -9,7 +9,7 @@ export function renderSiteChrome(currentUrl = "/") {
 			if (item.external) {
 				return `<li>
 	<a href="${escapeAttr(item.href)}" class="nav-link" target="_blank" rel="noopener noreferrer" data-preview-url="${escapeAttr(item.href)}">
-		${escapeHtml(item.label)} <span aria-hidden="true">↗</span>
+		${escapeHtml(item.label)}${EXTERNAL_LINK_ICON}
 	</a>
 </li>`;
 			}

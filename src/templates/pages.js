@@ -1,6 +1,6 @@
 import { siteConfig } from "../config.js";
 import { formatIsoDate, formatReadableDate, formatShortDate, formatYearMonth } from "../utils/date.js";
-import { absoluteUrl, escapeAttr, escapeHtml } from "../utils/html.js";
+import { absoluteUrl, escapeAttr, escapeHtml, EXTERNAL_LINK_ICON } from "../utils/html.js";
 import { slugifyAscii } from "../utils/slug.js";
 import { renderHomeShell } from "./home-shell.js";
 import { renderBaseLayout } from "./layout.js";
@@ -335,18 +335,24 @@ export function renderHarnessPage({ harness, gallery, linkPreviews, devMode }) {
 	const toolsHtml = tools
 		.map((tool) => {
 			const titleHtml = tool.url
-				? `<a href="${escapeAttr(tool.url)}" target="_blank" rel="noopener noreferrer" class="harness-card__title" data-preview-url="${escapeAttr(tool.url)}">${escapeHtml(tool.name)} <span aria-hidden="true">↗</span></a>`
+				? `<a href="${escapeAttr(tool.url)}" target="_blank" rel="noopener noreferrer" class="harness-card__title" data-preview-url="${escapeAttr(tool.url)}">${escapeHtml(tool.name)}${EXTERNAL_LINK_ICON}</a>`
 				: `<span class="harness-card__title">${escapeHtml(tool.name)}</span>`;
 			const badgeHtml = tool.badge
 				? `<span class="harness-card__badge${tool.highlight ? " is-accent" : ""}">${escapeHtml(tool.badge)}</span>`
 				: "";
+			const iconHtml = tool.icon
+				? `<div class="app-card__icon"><img src="${escapeAttr(tool.icon)}" alt="${escapeAttr(tool.name)} icon" width="44" height="44" loading="lazy" decoding="async"></div>`
+				: "";
 
-			return `<li class="harness-card">
-	<div class="harness-card__head">
-		${titleHtml}
-		${badgeHtml}
+			return `<li class="harness-card harness-card--tool">
+	${iconHtml}
+	<div class="harness-card__info">
+		<div class="harness-card__head">
+			${titleHtml}
+			${badgeHtml}
+		</div>
+		${tool.description ? `<p class="harness-card__desc">${escapeHtml(tool.description)}</p>` : ""}
 	</div>
-	${tool.description ? `<p class="harness-card__desc">${escapeHtml(tool.description)}</p>` : ""}
 </li>`;
 		})
 		.join("\n");

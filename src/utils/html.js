@@ -54,6 +54,8 @@ export function normalizePathname(pathname = "/") {
 	return clean;
 }
 
+export const EXTERNAL_LINK_ICON = `<svg class="ext-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>`;
+
 export function safeJsonForScript(data) {
 	return JSON.stringify(data)
 		.replace(/</g, "\\u003c")

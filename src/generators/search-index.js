@@ -5,7 +5,7 @@ export function generateSearchIndex(content) {
 			title: "Home",
 			description: "Stone — UI developer profile and projects",
 			url: "/",
-			keywords: "stone home profile cusco wallshader pirwa kitty mobile clay read tsacdop lvzhi mame arsenal",
+			keywords: "stone home profile cusco wallshader pirwa mini browser codex usage indicator antigravity usage indicator kitty mobile clay read tsacdop lvzhi mame telo arsenal",
 		},
 		{
 			type: "page",

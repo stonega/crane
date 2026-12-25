@@ -2,8 +2,8 @@
   "groups": [
     {
       "id": "gnome",
-      "layout": "grid",
-      "label": "GNOME Apps",
+      "layout": "list",
+      "label": "GNOME",
       "items": [
         {
           "name": "Cusco",
@@ -31,6 +31,27 @@
           "description": "Native GNOME virtual machine manager built with C17, GTK 4, and libvirt.",
           "image": "/img/pirwa-screenshot.webp",
           "alt": "Pirwa GNOME virtual machine manager screenshot"
+        },
+        {
+          "name": "Mini Browser",
+          "url": "https://github.com/stonega/mini-browser",
+          "meta": "GTK 4 · CEF",
+          "icon": "/img/apps/mini-browser.svg",
+          "description": "A compact native GNOME browser with audio and video layouts."
+        },
+        {
+          "name": "Codex Usage Indicator",
+          "url": "https://github.com/stonega/codex-usage-indicator",
+          "meta": "GNOME Shell Extension",
+          "icon": "/img/apps/codex-indicator.svg",
+          "description": "Show Codex subscription usage directly in the GNOME top bar."
+        },
+        {
+          "name": "Antigravity Usage Indicator",
+          "url": "https://github.com/stonega/antigravity-usage-indicator",
+          "meta": "GNOME Shell Extension",
+          "icon": "/img/apps/antigravity-indicator.svg",
+          "description": "Show Antigravity subscription quota directly in the GNOME top bar."
         }
       ]
     },
@@ -67,7 +88,6 @@
         },
         {
           "name": "Mame",
-          "meta": "Private",
           "icon": "/img/apps/mame.webp",
           "description": "A warm, tactile app for home coffee enthusiasts to collect their coffee bags."
         },
@@ -77,6 +97,22 @@
           "meta": "tsacdop.app",
           "icon": "/img/apps/tsacdop.webp",
           "description": "Enjoy podcast with Tsacdop."
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "layout": "list",
+      "label": "Web",
+      "items": [
+        {
+          "name": "Telo",
+          "url": "https://github.com/stonega/telo",
+          "meta": "Telegram · AI",
+          "icon": "/img/apps/telo.svg",
+          "description": "A Telegram bot for working with selected GitHub repositories through AI.",
+          "image": "/img/telo-banner.webp",
+          "alt": "Telo banner preview"
         }
       ]
     }

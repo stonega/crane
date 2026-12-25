@@ -50,6 +50,22 @@ a:active {
 	color: var(--accent);
 }
 
+.ext-icon {
+	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
+	margin-left: 0.22em;
+	vertical-align: -0.09em;
+	flex-shrink: 0;
+	opacity: 0.52;
+	transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+a:hover .ext-icon {
+	opacity: 1;
+	transform: translate(1px, -1px);
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
