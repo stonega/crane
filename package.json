@@ -4,6 +4,7 @@
 	"description": "I'm Stone, this is my personal site.",
 	"type": "module",
 	"scripts": {
+		"new": "node scripts/new-post.mjs",
 		"sync:harness": "node scripts/sync-harness.mjs",
 		"sync:gallery": "node scripts/sync-gallery.mjs",
 		"sync:previews": "node src/build.js --refresh-previews",
