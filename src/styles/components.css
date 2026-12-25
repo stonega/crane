@@ -1220,6 +1220,35 @@ a.app-card__title:hover {
 	cursor: zoom-in;
 }
 
+/* Arsenal FC Cannon Calligram (Home Page) */
+.arsenal-cannon {
+	container-type: inline-size;
+	margin: 0.85rem 0 1.85rem;
+	padding: 0;
+}
+
+.arsenal-cannon__art {
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-family-mono);
+	font-size: clamp(0.24rem, 1.16cqi, 0.46rem);
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	color: var(--text);
+	white-space: pre;
+	user-select: text;
+}
+
+.arsenal-cannon__chorus {
+	color: #b81d24;
+	font-weight: 700;
+}
+
+:root.dark .arsenal-cannon__chorus {
+	color: #eb5757;
+}
+
 @media (max-width: 600px) {
 	.app-card--row {
 		align-items: flex-start;
