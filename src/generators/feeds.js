@@ -10,7 +10,11 @@ function absolutizeHtmlUrls(html = "", baseUrl = siteConfig.url) {
 
 export function generateAtomFeed(primaryPosts, { limit = 20 } = {}) {
 	const items = primaryPosts.slice(0, limit);
-	const updated = items[0]?.date ? items[0].date.toISOString() : new Date().toISOString();
+	const latestTimestamp = items.reduce((max, post) => {
+		const ts = (post.updated || post.date)?.getTime?.() || 0;
+		return ts > max ? ts : max;
+	}, 0);
+	const updated = latestTimestamp ? new Date(latestTimestamp).toISOString() : new Date().toISOString();
 	const feedUrl = absoluteUrl("/feed/feed.xml", siteConfig.url);
 	const homeUrl = absoluteUrl("/", siteConfig.url);
 
@@ -21,11 +25,13 @@ export function generateAtomFeed(primaryPosts, { limit = 20 } = {}) {
 			const categories = post.tags
 				.map((tag) => `<category term="${escapeXml(tag)}"/>`)
 				.join("");
+			const entryUpdated = (post.updated || post.date).toISOString();
 
 			return `	<entry>
 		<title>${escapeXml(post.title)}</title>
 		<link href="${escapeXml(postUrl)}"/>
-		<updated>${post.date.toISOString()}</updated>
+		<published>${post.date.toISOString()}</published>
+		<updated>${entryUpdated}</updated>
 		<id>${escapeXml(postUrl)}</id>
 		<summary>${escapeXml(post.description)}</summary>
 		${categories}
@@ -103,6 +109,7 @@ export function generateJsonFeed(primaryPosts, { limit = 20 } = {}) {
 			summary: post.description,
 			content_html: absolutizeHtmlUrls(post.html, siteConfig.url),
 			date_published: post.date.toISOString(),
+			...(post.updated ? { date_modified: post.updated.toISOString() } : {}),
 			tags: post.tags,
 			language: post.lang,
 			...(post.cover ? { image: absoluteUrl(post.cover, siteConfig.url) } : {}),

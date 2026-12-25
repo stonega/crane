@@ -1,8 +1,9 @@
 ---
 title: 我的 Kitty 日常开发工作流
 date: "2026-11-12"
+updated: "2026-12-25"
 tags: [kitty, codex, terminal]
-description: 记录目前在用的 Kitty 配置，一个项目一个窗口，用 Codex hooks 在 tab 标题里显示 agent 状态，再从 GNOME 顶栏切换项目。
+description: 记录目前在用的 Kitty 配置，一个项目一个窗口，用 Codex hooks 在 tab 标题里显示 agent 状态，从 GNOME 顶栏切换项目，以及用 Kitty Mobile 从手机连接 Kitty 开发移动应用。
 cover: /img/kitty-codex-cover.png
 permalink: posts/kitty-codex-workflow/index.html
 ---
@@ -68,7 +69,7 @@ allow_remote_control yes
 listen_on unix:/tmp/kitty
 ```
 
-这是我本机的实际配置。只通过 Unix socket 使用这套标题脚本和下文的顶栏扩展时，也可以把第一行收紧为 `allow_remote_control socket-only`。修改 `listen_on` 后需要重启 Kitty，单纯重载配置不会生效。相关选项见 [Kitty 配置文档](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.allow_remote_control)。
+这是我本机的实际配置。只通过 Unix socket 使用这套标题脚本、顶栏扩展和下文的 `kitty-bridge` 时，也可以把第一行收紧为 `allow_remote_control socket-only`。修改 `listen_on` 后需要重启 Kitty，单纯重载配置不会生效。相关选项见 [Kitty 配置文档](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.allow_remote_control)。
 
 Kitty 会在 socket 地址后追加进程 ID，所以实际地址类似 `unix:/tmp/kitty-12345`。脚本需要找到当前仍然可用的 socket，再确定该更新哪个 tab。
 
@@ -236,4 +237,46 @@ precmd() {
 
 扩展还会保存窗口、tab、分屏和工作区的位置。在所有 Kitty 窗口关闭后，可以从菜单里的 `Restore` 恢复。当前安装版本适用于 GNOME Shell 50，依赖 Kitty 的 Unix socket；前面的 `listen_on unix:/tmp/kitty` 正好对应它默认的 socket 模板。
 
-编辑器、开发服务和 agent 都留在项目窗口里，需要介入的时候，标题会给一个提示。
+## 用 Kitty Mobile 在手机上连 Kitty
+
+最近开发手机应用的时候，我基本都在用 [Kitty Mobile](https://github.com/stonega/kitty-mobile) 从手机直接连回电脑上的 Kitty。iPhone 可以在 [App Store](https://apps.apple.com/app/id6847439976) 安装，Android 可以直接下载 [Releases 里的 APK](https://github.com/stonega/kitty-mobile/releases/latest)。
+
+![Kitty Mobile 在手机上查看并连接桌面 Kitty 会话](../../../public/img/kitty-mobile.jpg)
+
+它由电脑端的 `kitty-bridge` 和手机端应用组成。因为前面已经在 `kitty.conf` 里打开了 `allow_remote_control` 和 `listen_on unix:/tmp/kitty`，`kitty-bridge` 会自动发现 `/tmp/kitty-*` 套接字，把桌面上的窗口和 tab 直接同步到手机上。
+
+### 安装与配对
+
+在运行 Kitty 的 Linux 或 macOS 电脑上，用普通用户执行安装脚本并进入交互式向导：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/stonega/kitty-mobile/main/scripts/install.sh | sh -s -- --setup
+```
+
+向导会依次完成几件事：
+
+1. 检查并备份 `kitty.conf`，确认已开启 remote control 和 Unix socket（已有配置直接复用即可）。
+2. 选择连接方式。手机端默认按 **局域网（同一 Wi-Fi）→ Tailscale → Cloudflare 固定域名 → 临时隧道** 的顺序连接。局域网和临时隧道不需要注册账号或准备域名；经常跨网使用时，启用 Tailscale 或 Cloudflare 命名隧道会更稳定。
+3. 保存配置、启动后台桥接服务（支持 systemd / launchd 用户自启动），并在终端打印配对二维码。
+
+手机端打开 Kitty Mobile，进入 **设置 → 新增服务器 → 扫描 kitty-bridge 配对二维码**，扫码后点 **测试并添加** 即可。配对码包含访问令牌，不要分享或留在公开记录里。
+
+日常管理桥接主要用这几个命令：
+
+```bash
+kitty-bridge          # 打开状态与配对二维码界面，按 Enter 打开操作菜单，按 Q 退出不影响后台服务
+kitty-bridge start    # 按已保存的配置启动后台桥接
+kitty-bridge restart  # 重启后台桥接
+kitty-bridge stop     # 停止后台桥接
+```
+
+### 从手机连接 Kitty 开发移动应用
+
+开发手机应用时，测试动作本来就在真机上，连上 Kitty 之后，很多来回切回电脑的步骤可以直接在手机上完成：
+
+- **随时跟进 Codex 并下发任务**：在会话列表或网格视图里选择对应项目的 tab，在输入框左右滑动就能切换会话。离开工位或者单手拿手机测试时，可以直接用原生应用内置的**语音输入**（本地模型听写）或者**常用提示词**给 Codex 发下一条指令；断线或切窗口时，草稿也会按窗口保留在内存里。
+- **真机截图直接发给终端**：在手机上测出页面样式或交互问题后，直接截屏，在 Kitty Mobile 输入栏点回形针选**照片**（或长按直接粘贴剪贴板图片）发送。`kitty-bridge` 会把图片传到电脑，并把文件路径直接粘贴进当前 Kitty 会话，Codex 可以立刻看到截图并开始改代码。
+- **预览文件、本地网页和 Expo Go**：终端里输出的文件路径（比如 `src/app.ts:42:7`、`./output.png`）在手机上点一下就能只读预览（需要收紧范围时可以用 `-preview-root` 限定目录）。在手机上打开 **设置 → 开发预览 → 自动发现网页和 Expo** 后，在 Kitty 里运行本地开发服务或 `bunx expo start --go`，桥接会自动发现对应端口并在会话卡片上给出预览入口：网页预览通过现有桥接转发本地 HTTP 和 WebSocket 热更新；Android 原生版会把 Metro 转发到手机同一端口（支持 `--localhost`），iPhone 则可走局域网或 `--tunnel`。
+- **通过桥接使用远程 ADB**：Android 11 及以上开启**无线调试**，电脑安装好 `adb` 后，可以在 **设置 → 开发预览 → 远程 ADB** 里完成一次配对并点**连接**。ADB 流量走 HTTPS 桥接，不需要把端口暴露到公网，手机和电脑不在同一 Wi-Fi 下也能用。连上之后电脑运行 `adb devices` 就能看到 `127.0.0.1:<端口>`，直接在 Kitty 里的 Codex 或终端里安装构建包、看日志、截屏调试。
+
+编辑器、开发服务和 agent 都留在各自的项目窗口里。坐在电脑前看 tab 标题和顶栏菜单，拿着手机测应用时从 Kitty Mobile 直接接手同一个会话，需要介入的时候总能顺手找到对应上下文。

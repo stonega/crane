@@ -9,10 +9,10 @@ export function generateSearchIndex(content) {
 		},
 		{
 			type: "page",
-			title: "Write",
+			title: "Writing",
 			description: "All blog articles and notes",
 			url: "/write/",
-			keywords: "blog write articles posts",
+			keywords: "blog write writing articles posts",
 		},
 		{
 			type: "page",

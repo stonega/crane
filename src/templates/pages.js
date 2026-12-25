@@ -66,10 +66,6 @@ function renderPostListGrouped(posts, { showFilters = false, allTags = [] } = {}
 				.get(year)
 				.map((post) => {
 					const tagSlugs = post.tags.map((t) => slugifyAscii(t) || t.toLowerCase()).join(",");
-					const hasEn = post.translations.some((t) => t.lang === "en");
-					const hasZh = post.translations.some((t) => t.lang.startsWith("zh"));
-					const bilingualBadge =
-						hasEn && hasZh ? `<span class="postlist-badge" title="Available in Chinese & English">中/EN</span>` : "";
 
 					return `<li class="postlist-item" data-post-tags="${escapeAttr(tagSlugs)}">
 	<time class="postlist-date" datetime="${escapeAttr(post.dateIso)}">${escapeHtml(formatShortDate(post.date))}</time>
@@ -77,7 +73,6 @@ function renderPostListGrouped(posts, { showFilters = false, allTags = [] } = {}
 		<a href="${escapeAttr(post.url)}" class="postlist-link" data-preview-url="${escapeAttr(post.url)}">${escapeHtml(post.title)}</a>
 		<div class="postlist-meta">
 			<span>${escapeHtml(post.readingTime.shortLabel)}</span>
-			${bilingualBadge}
 			${post.tags
 				.slice(0, 3)
 				.map((tag) => `<span class="postlist-tag">#${escapeHtml(tag)}</span>`)
@@ -119,7 +114,7 @@ ${renderPostListGrouped(primaryPosts, { showFilters: true, allTags: tags })}`;
 	});
 
 	return renderBaseLayout({
-		title: "Write",
+		title: "Writing",
 		description: "Articles and notes by Stone.",
 		url,
 		bodyClass: "home-body",
@@ -134,6 +129,12 @@ ${renderPostListGrouped(primaryPosts, { showFilters: true, allTags: tags })}`;
 export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) {
 	const isEn = post.lang === "en";
 	const dateText = formatReadableDate(post.date, post.lang);
+	const updatedIso = post.updatedIso || (post.updated ? formatIsoDate(post.updated) : null);
+	const hasUpdated = Boolean(post.updated && updatedIso && updatedIso > post.dateIso);
+	const updatedText = hasUpdated ? formatReadableDate(post.updated, post.lang) : "";
+	const updatedMetaHtml = hasUpdated
+		? `\n\t\t\t\t\t<li class="meta-sep" aria-hidden="true">·</li>\n\t\t\t\t\t<li class="post-updated">${isEn ? "Updated" : "编辑于"} <time datetime="${escapeAttr(updatedIso)}">${escapeHtml(updatedText)}</time></li>`
+		: "";
 	const wordLabel = isEn
 		? `${post.readingTime.wordCount.toLocaleString("en-US")} words`
 		: `${post.readingTime.wordCount.toLocaleString("en-US")} 字`;
@@ -262,7 +263,7 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 			<h1 class="post-title">${escapeHtml(post.title)}</h1>
 			<div class="post-details">
 				<ul class="post-metadata">
-					<li><time datetime="${escapeAttr(post.dateIso)}">${escapeHtml(dateText)}</time></li>
+					<li><time datetime="${escapeAttr(post.dateIso)}">${escapeHtml(dateText)}</time></li>${updatedMetaHtml}
 					<li class="meta-sep" aria-hidden="true">·</li>
 					<li>${escapeHtml(post.readingTime.label)}</li>
 					<li class="meta-sep" aria-hidden="true">·</li>
@@ -302,6 +303,7 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 		cover: resolvedCover,
 		ogType: "article",
 		publishedTime: post.date.toISOString(),
+		modifiedTime: hasUpdated ? post.updated.toISOString() : null,
 		tags: post.tags,
 		alternates,
 		content,
@@ -314,6 +316,7 @@ export function renderPostPage({ post, ogImage = null, linkPreviews, devMode }) 
 			headline: post.title,
 			description: post.description,
 			datePublished: post.date.toISOString(),
+			...(hasUpdated ? { dateModified: post.updated.toISOString() } : {}),
 			inLanguage: post.lang,
 			url: absoluteUrl(post.url, siteConfig.url),
 			image: absoluteUrl(resolvedCover || siteConfig.ogImage, siteConfig.url),

@@ -1,8 +1,9 @@
 ---
 title: My Everyday Development Workflow with Kitty
 date: "2026-11-12"
+updated: "2026-12-25"
 tags: [kitty, codex, terminal]
-description: One project per Kitty window, agent status in tab titles through Codex hooks, and project switching from the GNOME top bar.
+description: One project per Kitty window, agent status in tab titles through Codex hooks, project switching from the GNOME top bar, and connecting from a phone with Kitty Mobile for mobile app development.
 cover: /img/kitty-codex-cover.png
 permalink: posts/kitty-codex-workflow/en/index.html
 lang: en
@@ -70,7 +71,7 @@ allow_remote_control yes
 listen_on unix:/tmp/kitty
 ```
 
-This is the configuration on my machine. If you only use the title script and the top-bar extension below through a Unix socket, you can narrow the first line to `allow_remote_control socket-only`. Restart Kitty after changing `listen_on`; reloading the configuration alone is not enough. See the [Kitty configuration documentation](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.allow_remote_control) for these options.
+This is the configuration on my machine. If you only use the title script, the top-bar extension, and `kitty-bridge` below through a Unix socket, you can narrow the first line to `allow_remote_control socket-only`. Restart Kitty after changing `listen_on`; reloading the configuration alone is not enough. See the [Kitty configuration documentation](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.allow_remote_control) for these options.
 
 Kitty appends a process ID to the socket address, making the actual address something like `unix:/tmp/kitty-12345`. The script needs to find an active socket and determine which tab to update.
 
@@ -238,4 +239,48 @@ The `Codex` indicator comes from foreground-process detection. The actual workin
 
 The extension also saves the positions of windows, tabs, splits, and workspaces. Once all Kitty windows are closed, you can restore them through `Restore` in the menu. The version currently installed supports GNOME Shell 50 and depends on Kitty's Unix socket. The earlier `listen_on unix:/tmp/kitty` setting matches its default socket template.
 
-The editor, development services, and agents all stay in the project window. When something needs my attention, the title gives me a signal.
+The extension also saves the positions of windows, tabs, splits, and workspaces. Once all Kitty windows are closed, you can restore them through `Restore` in the menu. The version currently installed supports GNOME Shell 50 and depends on Kitty's Unix socket. The earlier `listen_on unix:/tmp/kitty` setting matches its default socket template.
+
+## Connecting to Kitty from a Phone with Kitty Mobile
+
+Lately, when developing mobile apps, I have mostly been using [Kitty Mobile](https://github.com/stonega/kitty-mobile) to connect back to my desktop Kitty sessions from my phone. It is available on the [iOS App Store](https://apps.apple.com/app/id6847439976) and as an [Android APK on GitHub Releases](https://github.com/stonega/kitty-mobile/releases/latest).
+
+![Kitty Mobile showing desktop Kitty sessions on a phone](../../../public/img/kitty-mobile.jpg)
+
+It consists of the desktop `kitty-bridge` daemon and the mobile app. Because `kitty.conf` already enables `allow_remote_control` and `listen_on unix:/tmp/kitty`, `kitty-bridge` discovers the `/tmp/kitty-*` sockets automatically and exposes the same desktop windows and tabs to the phone.
+
+### Setup and Pairing
+
+On the Linux or macOS machine running Kitty, run the installer as your regular user to launch the interactive setup:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/stonega/kitty-mobile/main/scripts/install.sh | sh -s -- --setup
+```
+
+The setup wizard walks through a few steps:
+
+1. Check and back up `kitty.conf` to ensure remote control and the Unix socket are configured (reusing the existing setup if it is already in place).
+2. Choose connection routes. The phone tries routes in order: **LAN (same Wi-Fi) → Tailscale → Cloudflare Named Tunnel → Quick Tunnel**. Both LAN and Quick Tunnel work without an account or domain; for regular remote access, Tailscale or a named Cloudflare Tunnel is more stable.
+3. Save the settings, start the background bridge (with systemd or launchd user autostart when available), and print a pairing QR code in the terminal.
+
+In Kitty Mobile on the phone, go to **Settings → Add Server → Scan kitty-bridge Pairing QR**, scan the code, and tap **Test & Add**. Keep the pairing QR private because it carries the access token.
+
+Day-to-day bridge management only needs a few commands:
+
+```bash
+kitty-bridge          # Open the status and QR view (Enter for menu, Q to quit while keeping the background service running)
+kitty-bridge start    # Start the saved background bridge
+kitty-bridge restart  # Restart the background bridge
+kitty-bridge stop     # Stop the background bridge
+```
+
+### Developing Mobile Apps from the Phone
+
+When building a mobile app, testing already happens on a real device. Connecting to Kitty from the same phone cuts down a lot of switching back and forth to the computer:
+
+- **Follow Codex and send the next prompt**: Pick a session from the list or grid, or swipe left and right on the input bar to switch sessions. While away from the desk or testing one-handed, the native app's on-device **dictation** and saved **Prompt Templates** let me send the next instruction without typing long prompts on a phone keyboard. Unsent drafts stay in memory per window across brief disconnects or window switches.
+- **Send device screenshots straight to the terminal**: When I spot a layout or interaction issue on the phone, I take a screenshot, tap the paperclip button in Kitty Mobile, choose **Photo** (or long-press to paste a clipboard image), and send it. `kitty-bridge` uploads the image to the computer and pastes its path into the active Kitty session so Codex can inspect it right away.
+- **Preview files, local web apps, and Expo Go**: Tapping file paths printed in the terminal (such as `src/app.ts:42:7` or `./output.png`) opens a read-only preview on the phone (pass `-preview-root` to restrict previews to specific directories). With **Settings → Development previews** enabled, starting a local dev server or `bunx expo start --go` inside Kitty makes the bridge detect the listening port and show preview buttons on the session card and terminal bar. Web previews tunnel local HTTP and WebSocket HMR over the existing bridge; on Android, **Expo Go** forwards Metro to the same port on the phone (including with `--localhost`), while iPhone can use LAN or `--tunnel`.
+- **Remote ADB over the bridge**: On Android 11 or later with **Wireless debugging** enabled and `adb` available on the computer, pair once under **Settings → Development previews → Remote ADB** and tap **Connect**. Traffic rides over the HTTPS bridge without exposing ADB ports publicly, and works even when the phone and computer are on different Wi-Fi networks. Once connected, `adb devices` on the computer lists `127.0.0.1:<port>`, letting Codex or a desktop shell install builds, read logs, and capture screenshots directly on the device in hand.
+
+The editor, development services, and agents all stay inside their project windows. At the desk I watch the tab titles and top-bar menu; while testing on a phone I pick up the same session in Kitty Mobile, with the full context right where I left it.

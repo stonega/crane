@@ -19,6 +19,7 @@ export function renderBaseLayout({
 	alternates = [],
 	jsonLd = null,
 	publishedTime = null,
+	modifiedTime = null,
 	tags = [],
 	content = "",
 	showDefaultChrome = true,
@@ -43,6 +44,7 @@ export function renderBaseLayout({
 		ogType === "article"
 			? [
 					publishedTime ? `<meta property="article:published_time" content="${escapeAttr(publishedTime)}">` : "",
+					modifiedTime ? `<meta property="article:modified_time" content="${escapeAttr(modifiedTime)}">` : "",
 					...tags.map((tag) => `<meta property="article:tag" content="${escapeAttr(tag)}">`),
 				]
 					.filter(Boolean)

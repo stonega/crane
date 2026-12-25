@@ -240,15 +240,6 @@
 	color: var(--text-muted);
 }
 
-.postlist-badge {
-	padding: 0.04rem 0.38rem;
-	border-radius: 0.25rem;
-	border: 1px solid var(--border-strong);
-	font-size: 0.68rem;
-	font-weight: 600;
-	color: var(--accent);
-}
-
 .postlist-tag {
 	opacity: 0.78;
 }

@@ -209,7 +209,7 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 	registerInternal("/write/", {
 		type: "internal",
 		domain: "stonegate.me",
-		title: "Write — Crane",
+		title: "Writing — Crane",
 		description: `${content.primaryPosts.length} articles on UI, tooling, and life.`,
 		meta: "Writing",
 	});

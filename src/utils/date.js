@@ -13,21 +13,29 @@ const MONTHS_EN = [
 	"December",
 ];
 
-export function parseDate(input) {
+export function parseOptionalDate(input) {
 	if (input instanceof Date && !Number.isNaN(input.getTime())) {
 		return input;
 	}
 	if (typeof input === "string" && input.trim()) {
 		const trimmed = input.trim();
 		if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-			return new Date(`${trimmed}T00:00:00.000Z`);
+			const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+			if (!Number.isNaN(parsed.getTime())) {
+				return parsed;
+			}
+			return null;
 		}
 		const parsed = new Date(trimmed);
 		if (!Number.isNaN(parsed.getTime())) {
 			return parsed;
 		}
 	}
-	return new Date("2024-01-01T00:00:00.000Z");
+	return null;
+}
+
+export function parseDate(input) {
+	return parseOptionalDate(input) || new Date("2024-01-01T00:00:00.000Z");
 }
 
 export function formatIsoDate(date) {

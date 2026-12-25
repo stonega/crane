@@ -16,7 +16,7 @@ export function generateSitemap(content) {
 	for (const post of content.posts) {
 		urls.push({
 			loc: post.url,
-			lastmod: post.dateIso,
+			lastmod: post.updatedIso || post.dateIso,
 			alternates:
 				post.translations.length > 1
 					? post.translations.map((t) => ({ lang: t.lang, url: t.url }))

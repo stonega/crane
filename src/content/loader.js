@@ -3,13 +3,14 @@ import path from "node:path";
 import { parseFrontmatter } from "../utils/frontmatter.js";
 import { z } from "zod";
 import { siteConfig } from "../config.js";
-import { estimateReadingTime, formatIsoDate, parseDate } from "../utils/date.js";
+import { estimateReadingTime, formatIsoDate, parseDate, parseOptionalDate } from "../utils/date.js";
 import { normalizePathname, stripHtml } from "../utils/html.js";
 import { slugifyAscii } from "../utils/slug.js";
 
 const postFrontmatterSchema = z.object({
 	title: z.string().min(1),
 	date: z.union([z.string(), z.date()]),
+	updated: z.union([z.string(), z.date()]).optional(),
 	tags: z.array(z.union([z.string(), z.number()])).optional().default([]),
 	description: z.string().optional().default(""),
 	permalink: z.string().optional(),
@@ -239,6 +240,12 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 		const inferredLang = stem.endsWith(".en") ? "en" : siteConfig.defaultPostLanguage;
 		const lang = data.lang || inferredLang;
 		const date = parseDate(data.date);
+		const dateIso = formatIsoDate(date);
+		const parsedUpdated = data.updated ? parseOptionalDate(data.updated) : null;
+		const parsedUpdatedIso = parsedUpdated ? formatIsoDate(parsedUpdated) : null;
+		const hasUpdated = Boolean(parsedUpdated && parsedUpdatedIso && parsedUpdatedIso > dateIso);
+		const updated = hasUpdated ? parsedUpdated : null;
+		const updatedIso = hasUpdated ? parsedUpdatedIso : null;
 		const url = resolvePermalink(data.permalink, data.title, "posts", stem);
 		const translationKey = deriveTranslationKey(filePath, blogDir);
 
@@ -256,7 +263,9 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 			type: "post",
 			title: data.title,
 			date,
-			dateIso: formatIsoDate(date),
+			dateIso,
+			updated,
+			updatedIso,
 			year: date.getUTCFullYear(),
 			tags: data.tags,
 			primaryTag: data.tags[0] || "CRANE",
