@@ -24,14 +24,13 @@
 	},
 	"license": "MIT",
 	"engines": {
-		"node": ">=18"
+		"node": ">=20.9.0"
 	},
 	"dependencies": {
-		"gray-matter": "^4.0.3",
-		"markdown-it": "^14.1.0",
-		"sharp": "^0.33.5",
+		"markdown-it": "^14.4.0",
+		"sharp": "^0.35.6",
 		"shiki": "^3.2.1",
-		"zod": "^3.24.2"
+		"zod": "^4.6.7"
 	},
 	"packageManager": "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0"
 }

@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import matter from "gray-matter";
+import { parseFrontmatter } from "../utils/frontmatter.js";
 import { z } from "zod";
 import { siteConfig } from "../config.js";
 import { estimateReadingTime, formatIsoDate, parseDate } from "../utils/date.js";
@@ -83,7 +83,7 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 
 	// 1. Load Home content
 	const homeRaw = await readFile(homeFile, "utf8");
-	const homeParsed = matter(homeRaw);
+	const homeParsed = parseFrontmatter(homeRaw);
 	const homeRendered = await markdownRenderer.render(homeParsed.content, {
 		sourceFilePath: homeFile,
 		enableHeadingAnchors: false,
@@ -102,7 +102,7 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 
 	for (const filePath of blogFiles) {
 		const raw = await readFile(filePath, "utf8");
-		const parsed = matter(raw);
+		const parsed = parseFrontmatter(raw);
 		const normalizedRawTags = normalizeTags(Array.isArray(parsed.data.tags) ? parsed.data.tags : []);
 		const data = postFrontmatterSchema.parse({
 			...parsed.data,
@@ -215,7 +215,7 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 	const tips = [];
 	for (const filePath of tipFiles) {
 		const raw = await readFile(filePath, "utf8");
-		const parsed = matter(raw);
+		const parsed = parseFrontmatter(raw);
 		const data = tipFrontmatterSchema.parse(parsed.data);
 		if (data.draft && !includeDrafts) continue;
 

@@ -6,7 +6,7 @@ description: Think in react.
 permalink: posts/{{ title | slug }}/index.html
 ---
 
-> 本文翻译自 https://beta.reactjs.org/learn/thinking-in-react
+> 本文翻译自 https://react.dev/learn/thinking-in-react
 
 React 可以改变你看待设计以及开发应用的想法。在使用 React 之前，你看到的可能是茫茫一片树林，之后你会看清楚树林中的每一棵树。React 让设计系统和 UI 状态管理变得简单。在这个教程中，我们将帮助你使用 React 完成一个支持搜索的产品表格的应用。
 
@@ -26,7 +26,7 @@ JSON API 返回的数据如下：
 ]</pre>
 
 设计图如下：
-![Design Image](https://beta.reactjs.org/images/docs/s_thinking-in-react_ui.png)
+![Design Image](./images/s_thinking-in-react_ui.png)
 
 你将通过以下五个步骤来完成这个 UI 设计。
 
@@ -46,7 +46,7 @@ JSON API 返回的数据如下：
 
 在这个屏幕上有五个组件。
 
-![Components](https://beta.reactjs.org/images/docs/s_thinking-in-react_ui_outline.png)
+![Components](./images/s_thinking-in-react_ui_outline.png)
 
 1. FilterableProductTable (灰色) 表示整个 APP
 2. Searchbar (蓝色) 接受用户输入
@@ -152,7 +152,7 @@ export default function App() {
 }
 ```
 
-不要对这段代码感到担心，在这个教程，我们更注重概念而不是代码。你可以通过[Describing the UI](https://beta.reactjs.org/learn/describing-the-ui) 更多了解这段代码。
+不要对这段代码感到担心，在这个教程，我们更注重概念而不是代码。你可以通过[Describing the UI](https://react.dev/learn/describing-the-ui) 更多了解这段代码。
 
 构建组件完成后，你将拥有一个组件库来渲染你的数据。因为这是一个静态数据，组件将只返回 JSX 。顶层的组件 (FilterableProductTable) 将会接受数据模型作为 Prop 。这就是所谓的单向数据流，因为数据从顶层组件流向底层的组件。
 
@@ -221,7 +221,7 @@ Props 和 State 是不同的，但是它们一起工作，父组件经常保持�
 
 因此状态值将位于 FilterableProductTable 。
 
-使用 [useState(hook)](https://beta.reactjs.org/reference/usestate) 来管理组件状态。钩子可以帮助你在组件的渲染过程中。在 FilterableProductTable 最上层添加两个状态变量并赋予初始值。
+使用 [useState(hook)](https://react.dev/reference/react/useState) 来管理组件状态。钩子可以帮助你在组件的渲染过程中。在 FilterableProductTable 最上层添加两个状态变量并赋予初始值。
 
 ```js
 function FilterableProductTable({ products }) {
@@ -254,7 +254,7 @@ function SearchBar({ filterText, inStockOnly }) {
 
 Refer to the Managing State to dive deeper into how React uses state and how you can organize your app with it.
 
-你可以通过 [管理状态](https://beta.reactjs.org/learn/managing-state) 来了解更多关于 React 使用状态以及你如何在应用里管理状态。
+你可以通过 [管理状态](https://react.dev/learn/managing-state) 来了解更多关于 React 使用状态以及你如何在应用里管理状态。
 
 ### 步骤五 添加逆向数据流
 
@@ -293,4 +293,4 @@ Inside the SearchBar, you will add the onChange event handlers and set the paren
 
 现在应用正常工作了。
 
-你可以在 [添加互动](https://beta.reactjs.org/learn/adding-interactivity) 学习所以关于处理事件更新状态。
+你可以在 [添加互动](https://react.dev/learn/adding-interactivity) 学习所以关于处理事件更新状态。

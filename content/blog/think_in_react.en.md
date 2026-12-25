@@ -8,7 +8,7 @@ lang: en
 isTranslation: true
 ---
 
-> The Chinese version of this article was translated from https://beta.reactjs.org/learn/thinking-in-react. This English version follows that translation.
+> The Chinese version of this article was translated from https://react.dev/learn/thinking-in-react. This English version follows that translation.
 
 React can change the way you think about designing and developing apps. Before using React, you might see an entire forest; afterward, you can distinguish each tree. React makes it easier to design systems and manage UI state. In this tutorial, we will build a searchable product table with React.
 
@@ -29,7 +29,7 @@ The API returns the following data:
 
 Here is the mockup:
 
-![The searchable product table mockup](https://beta.reactjs.org/images/docs/s_thinking-in-react_ui.png)
+![The searchable product table mockup](./images/s_thinking-in-react_ui.png)
 
 We will implement this UI in five steps.
 
@@ -47,7 +47,7 @@ If your JSON is well structured, you will often find that it maps naturally to t
 
 There are five components on this screen:
 
-![The mockup divided into components](https://beta.reactjs.org/images/docs/s_thinking-in-react_ui_outline.png)
+![The mockup divided into components](./images/s_thinking-in-react_ui_outline.png)
 
 1. `FilterableProductTable` (gray) represents the entire app.
 2. `SearchBar` (blue) accepts user input.
@@ -152,7 +152,7 @@ export default function App() {
 }
 ```
 
-Do not worry too much about the code yet. This tutorial focuses on the concepts. You can learn more about the code in [Describing the UI](https://beta.reactjs.org/learn/describing-the-ui).
+Do not worry too much about the code yet. This tutorial focuses on the concepts. You can learn more about the code in [Describing the UI](https://react.dev/learn/describing-the-ui).
 
 After building these components, you have a set of components that render the data. Because this version is static, the components only return JSX. The top-level component, `FilterableProductTable`, receives the data model as a prop. This is one-way data flow: data travels from components higher in the tree to the components below them.
 
@@ -209,7 +209,7 @@ Apply the process:
 2. Their nearest shared parent is `FilterableProductTable`.
 3. Therefore, `FilterableProductTable` should own the state.
 
-Use the [useState hook](https://beta.reactjs.org/reference/usestate) to manage it. Add two state variables at the top of `FilterableProductTable`, with their initial values:
+Use the [useState hook](https://react.dev/reference/react/useState) to manage it. Add two state variables at the top of `FilterableProductTable`, with their initial values:
 
 ```js
 function FilterableProductTable({ products }) {
@@ -240,7 +240,7 @@ function SearchBar({ filterText, inStockOnly }) {
         placeholder="Search..."/>
 ```
 
-Read [Managing State](https://beta.reactjs.org/learn/managing-state) for more about how React uses state and how to organize it.
+Read [Managing State](https://react.dev/learn/managing-state) for more about how React uses state and how to organize it.
 
 ### Step 5: Add Data Flow in the Other Direction
 
@@ -277,4 +277,4 @@ Inside `SearchBar`, add an `onChange` handler that calls the function supplied b
 
 The app now responds to input.
 
-See [Adding Interactivity](https://beta.reactjs.org/learn/adding-interactivity) to learn more about handling events and updating state.
+See [Adding Interactivity](https://react.dev/learn/adding-interactivity) to learn more about handling events and updating state.
