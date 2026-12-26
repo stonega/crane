@@ -94,13 +94,18 @@ export function renderBaseLayout({
 		(() => {
 			try {
 				const saved = localStorage.getItem('mode');
-				const normalized = saved === 'snow' ? 'dark' : saved;
-				const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-				const mode = normalized === 'dark' || normalized === 'light' ? normalized : preferred;
-				document.documentElement.classList.add(mode);
-				document.documentElement.classList.remove(mode === 'dark' ? 'light' : 'dark');
+				const mode = saved === 'light' || saved === 'dark' || saved === 'snow' ? saved : 'snow';
+				const isDark = mode === 'dark' || mode === 'snow';
+				const root = document.documentElement;
+				root.classList.toggle('dark', isDark);
+				root.classList.toggle('light', !isDark);
+				root.classList.toggle('snow', mode === 'snow');
+				root.dataset.themeMode = mode;
 			} catch {
-				document.documentElement.classList.add('light');
+				const root = document.documentElement;
+				root.classList.add('dark', 'snow');
+				root.classList.remove('light');
+				root.dataset.themeMode = 'snow';
 			}
 		})();
 	</script>

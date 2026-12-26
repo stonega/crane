@@ -96,3 +96,25 @@
 
 	color-scheme: dark;
 }
+
+:root.snow {
+	--bg: #081e26;
+	--bg-elevated: #0d2a34;
+	--bg-subtle: #133642;
+	--bg-code: #0b2630;
+	--surface-card: rgba(11, 36, 46, 0.94);
+
+	--text: #dce4e8;
+	--text-strong: #f4f8fa;
+	--text-muted: #95b0bc;
+	--link: #eff6f9;
+	--accent: #54bad0;
+	--accent-hover: #7ad3e6;
+	--accent-soft: rgba(84, 186, 208, 0.2);
+
+	--border: rgba(216, 234, 244, 0.16);
+	--border-strong: rgba(216, 234, 244, 0.3);
+	--shadow-lg: 0 20px 56px rgba(2, 12, 18, 0.55), 0 2px 12px rgba(4, 20, 28, 0.34);
+
+	color-scheme: dark;
+}

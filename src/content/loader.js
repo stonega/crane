@@ -212,6 +212,42 @@ async function resolveAppAssetSrc(srcPath, imagePipeline) {
 	return processed?.webpSrc || processed?.src || srcPath;
 }
 
+function inferAppLinkKind(url) {
+	try {
+		const host = new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+		if (host === "github.com" || host.endsWith(".github.com")) return "github";
+		if (host === "apps.apple.com" || host === "testflight.apple.com") return "ios";
+		if (host === "play.google.com") return "android";
+		if (host === "extensions.gnome.org") return "gnome";
+		if (host === "flathub.org") return "download";
+	} catch {
+		// Fall through to web.
+	}
+	return "web";
+}
+
+function normalizeAppLinks(app) {
+	if (Array.isArray(app.links)) {
+		return app.links
+			.filter((entry) => entry && typeof entry === "object")
+			.map((entry) => {
+				const url = typeof entry.url === "string" ? entry.url.trim() : "";
+				const label = typeof entry.label === "string" ? entry.label.trim() : "";
+				if (!url || !label || !/^(https?:\/\/|\/)/i.test(url)) return null;
+				const rawKind = typeof entry.kind === "string" ? entry.kind.trim().toLowerCase() : "";
+				const kind = rawKind || inferAppLinkKind(url);
+				return { label, kind, url };
+			})
+			.filter(Boolean);
+	}
+
+	const fallbackUrl = typeof app.url === "string" ? app.url.trim() : "";
+	if (!fallbackUrl || !/^(https?:\/\/|\/)/i.test(fallbackUrl)) return [];
+	const kind = inferAppLinkKind(fallbackUrl);
+	const label = kind === "github" ? "GitHub" : "Website";
+	return [{ label, kind, url: fallbackUrl }];
+}
+
 async function renderAppsShowcase(appsData, imagePipeline) {
 	const groups = appsData?.groups || [];
 	if (!groups.length) return "";
@@ -238,30 +274,29 @@ async function renderAppsShowcase(appsData, imagePipeline) {
 				? `<span class="app-leaf__icon">${await renderAppMedia(app.icon, `${app.name} icon`, imagePipeline, { lightbox: false })}</span>`
 				: "";
 
-			let domain = "";
-			if (app.url) {
-				try {
-					domain = new URL(app.url).hostname.replace(/^www\./, "");
-				} catch {
-					domain = "";
-				}
-			}
+			const [resolvedIcon, resolvedImage] = await Promise.all([
+				app.icon ? resolveAppAssetSrc(app.icon, imagePipeline) : Promise.resolve(""),
+				app.image ? resolveAppAssetSrc(app.image, imagePipeline) : Promise.resolve(""),
+			]);
+			const links = normalizeAppLinks(app);
 
 			const previewData = {
 				type: "app",
-				domain: domain || group.label,
 				title: app.name,
-				description: app.description || "",
+				category: group.label,
 				meta: app.meta || "",
-				image: app.image ? await resolveAppAssetSrc(app.image, imagePipeline) : "",
-				favicon: app.icon ? await resolveAppAssetSrc(app.icon, imagePipeline) : "",
+				description: app.description || "",
+				icon: resolvedIcon,
+				image: resolvedImage,
 				transparent: Boolean(app.transparent),
+				links,
 			};
 			const previewAttr = ` data-app-preview="${escapeAttr(JSON.stringify(previewData))}"`;
 			const leafContent = `${iconHtml}<span class="app-leaf__name">${escapeHtml(app.name)}</span>`;
+			const primaryUrl = (typeof app.url === "string" ? app.url.trim() : "") || links[0]?.url || "";
 
-			const leafEl = app.url
-				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-leaf" data-leaf-id="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"${previewAttr}>${leafContent}</a>`
+			const leafEl = primaryUrl
+				? `<a href="${escapeAttr(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="app-leaf" data-leaf-id="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"${previewAttr}>${leafContent}</a>`
 				: `<span class="app-leaf app-leaf--static" tabindex="0" data-leaf-id="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"${previewAttr}>${leafContent}</span>`;
 
 			leafRows.push(
@@ -270,7 +305,7 @@ async function renderAppsShowcase(appsData, imagePipeline) {
 		}
 
 		branches.push(`<section class="app-branch app-branch--${escapeAttr(group.id)}" data-branch="${escapeAttr(group.id)}" aria-labelledby="apps-${escapeAttr(group.id)}">
-	<div class="app-tree__row app-tree__row--dir" data-branch-header="${escapeAttr(group.id)}"><span class="app-tree__guide app-tree__guide--dir" data-guide-dir aria-hidden="true">${dirGuide}</span><h3 class="app-branch__title" id="apps-${escapeAttr(group.id)}"><button type="button" class="app-branch__toggle" data-branch-toggle aria-expanded="true" aria-controls="apps-list-${escapeAttr(group.id)}"><span class="app-tree__dir-name">${escapeHtml(group.label)}</span><span class="app-tree__slash" aria-hidden="true">/</span><span class="app-branch__meta" aria-hidden="true">… ${items.length}</span></button></h3></div>
+	<div class="app-tree__row app-tree__row--dir" data-branch-header="${escapeAttr(group.id)}"><span class="app-tree__guide app-tree__guide--dir" data-guide-dir aria-hidden="true">${dirGuide}</span><h3 class="app-branch__title" id="apps-${escapeAttr(group.id)}"><button type="button" class="app-branch__toggle" data-branch-toggle aria-expanded="true" aria-controls="apps-list-${escapeAttr(group.id)}"><span class="app-tree__dir-name">${escapeHtml(group.label)}</span><span class="app-tree__slash" aria-hidden="true">/</span><span class="app-branch__meta" aria-hidden="true">${items.length}</span></button></h3></div>
 	<div class="app-branch__panel" id="apps-list-${escapeAttr(group.id)}" data-branch-panel>
 		<ul class="app-branch__leaves">
 			${leafRows.join("\n\t\t\t")}

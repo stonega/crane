@@ -12,7 +12,19 @@
           "icon": "/img/apps/cusco.webp",
           "description": "Native GNOME AI chat workspace with artifacts and local tools.",
           "image": "/img/cusco-screenshot.png",
-          "alt": "Cusco GNOME AI chat app screenshot"
+          "alt": "Cusco GNOME AI chat app screenshot",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/cusco"
+            },
+            {
+              "label": "Releases",
+              "kind": "download",
+              "url": "https://github.com/stonega/cusco/releases/latest"
+            }
+          ]
         },
         {
           "name": "Wallshader",
@@ -21,7 +33,19 @@
           "icon": "/img/apps/wallshader.svg",
           "description": "Native GNOME wallpaper studio for still and animated Paper Shaders.",
           "image": "/img/wallshader-screenshot.webp",
-          "alt": "Wallshader GNOME wallpaper app screenshot"
+          "alt": "Wallshader GNOME wallpaper app screenshot",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/wallshader"
+            },
+            {
+              "label": "Releases",
+              "kind": "download",
+              "url": "https://github.com/stonega/wallshader/releases/latest"
+            }
+          ]
         },
         {
           "name": "Pirwa",
@@ -30,14 +54,38 @@
           "icon": "/img/apps/pirwa.svg",
           "description": "Native GNOME virtual machine manager built with C17, GTK 4, and libvirt.",
           "image": "/img/pirwa-screenshot.webp",
-          "alt": "Pirwa GNOME virtual machine manager screenshot"
+          "alt": "Pirwa GNOME virtual machine manager screenshot",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/pirwa"
+            },
+            {
+              "label": "Releases",
+              "kind": "download",
+              "url": "https://github.com/stonega/pirwa/releases/latest"
+            }
+          ]
         },
         {
           "name": "Mini Browser",
           "url": "https://github.com/stonega/mini-browser",
           "meta": "GTK 4 · CEF",
           "icon": "/img/apps/mini-browser.svg",
-          "description": "A compact native GNOME browser with audio and video layouts."
+          "description": "A compact native GNOME browser with audio and video layouts.",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/mini-browser"
+            },
+            {
+              "label": "Releases",
+              "kind": "download",
+              "url": "https://github.com/stonega/mini-browser/releases/latest"
+            }
+          ]
         }
       ]
     },
@@ -51,14 +99,33 @@
           "url": "https://github.com/stonega/codex-usage-indicator",
           "meta": "GNOME Shell Extension",
           "icon": "/img/apps/codex-indicator.svg",
-          "description": "Show Codex subscription usage directly in the GNOME top bar."
+          "description": "Show Codex subscription usage directly in the GNOME top bar.",
+          "links": [
+            {
+              "label": "GNOME Extensions",
+              "kind": "gnome",
+              "url": "https://extensions.gnome.org/extension/9590/codex-usage-indicator/"
+            },
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/codex-usage-indicator"
+            }
+          ]
         },
         {
           "name": "Antigravity Usage Indicator",
           "url": "https://github.com/stonega/antigravity-usage-indicator",
           "meta": "GNOME Shell Extension",
           "icon": "/img/apps/antigravity-indicator.svg",
-          "description": "Show Antigravity subscription quota directly in the GNOME top bar."
+          "description": "Show Antigravity subscription quota directly in the GNOME top bar.",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/antigravity-usage-indicator"
+            }
+          ]
         }
       ]
     },
@@ -74,36 +141,112 @@
           "icon": "/img/apps/kitty-mobile.webp",
           "description": "Control desktop Kitty terminal sessions from your phone, beyond LAN.",
           "image": "/img/kitty-mobile.jpg",
-          "alt": "Kitty Mobile app screenshot"
+          "alt": "Kitty Mobile app screenshot",
+          "links": [
+            {
+              "label": "iOS",
+              "kind": "ios",
+              "url": "https://apps.apple.com/app/id6847439976"
+            },
+            {
+              "label": "Android APK",
+              "kind": "android",
+              "url": "https://github.com/stonega/kitty-mobile/releases/latest"
+            },
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/kitty-mobile"
+            }
+          ]
         },
         {
           "name": "Clay Read",
           "url": "https://clayread.com",
-          "meta": "clayread.com",
+          "meta": "iOS · Android",
           "icon": "/img/apps/clayread.webp",
           "description": "The dedicated app for physical book lovers.",
           "image": "/img/clayread_screenshot.webp",
           "alt": "Clay Read app screenshot",
-          "transparent": true
+          "transparent": true,
+          "links": [
+            {
+              "label": "Website",
+              "kind": "web",
+              "url": "https://clayread.com"
+            },
+            {
+              "label": "iOS",
+              "kind": "ios",
+              "url": "https://apps.apple.com/app/id6747111179"
+            },
+            {
+              "label": "Android",
+              "kind": "android",
+              "url": "https://play.google.com/store/apps/details?id=com.clayread.app"
+            }
+          ]
         },
         {
           "name": "Lvzhi",
           "url": "https://lvzhi.life",
-          "meta": "lvzhi.life",
+          "meta": "iOS",
           "icon": "/img/apps/lvzhi.webp",
-          "description": "A calm, local-first companion for caring for the plants you love."
+          "description": "A calm, local-first companion for caring for the plants you love.",
+          "links": [
+            {
+              "label": "Website",
+              "kind": "web",
+              "url": "https://lvzhi.life"
+            },
+            {
+              "label": "iOS",
+              "kind": "ios",
+              "url": "https://apps.apple.com/app/id6763036168"
+            }
+          ]
         },
         {
           "name": "Mame",
+          "meta": "iOS",
           "icon": "/img/apps/mame.webp",
-          "description": "A warm, tactile app for home coffee enthusiasts to collect their coffee bags."
+          "description": "A warm, tactile app for home coffee enthusiasts to collect their coffee bags.",
+          "links": [
+            {
+              "label": "iOS",
+              "kind": "ios",
+              "url": "https://apps.apple.com/app/id6850127330"
+            }
+          ]
         },
         {
           "name": "Tsacdop",
-          "url": "https://tsacdop.app",
-          "meta": "tsacdop.app",
+          "url": "https://www.tsacdop.app",
+          "meta": "Android",
           "icon": "/img/apps/tsacdop.webp",
-          "description": "Enjoy podcast with Tsacdop."
+          "description": "Enjoy podcast with Tsacdop.",
+          "links": [
+            {
+              "label": "Website",
+              "kind": "web",
+              "url": "https://www.tsacdop.app"
+            },
+            {
+              "label": "F-Droid",
+              "kind": "android",
+              "url": "https://f-droid.org/en/packages/com.stonegate.tsacdop/"
+            },
+            {
+              "label": "APK",
+              "kind": "download",
+              "url": "https://github.com/tsacdop/tsacdop/releases/latest"
+            },
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/tsacdop/tsacdop"
+            }
+          ]
         }
       ]
     },
@@ -119,7 +262,14 @@
           "icon": "/img/apps/telo.svg",
           "description": "A Telegram bot for working with selected GitHub repositories through AI.",
           "image": "/img/telo-banner.webp",
-          "alt": "Telo banner preview"
+          "alt": "Telo banner preview",
+          "links": [
+            {
+              "label": "GitHub",
+              "kind": "github",
+              "url": "https://github.com/stonega/telo"
+            }
+          ]
         }
       ]
     }
