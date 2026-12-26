@@ -59,7 +59,9 @@ test("escapes XML special characters safely in SVG and renders valid 1200x630 PN
 
 		const svg = renderPostOgSvg(post);
 		assert.ok(svg.includes("#E5E3D4"), "expected warm parchment background");
-		assert.ok(svg.includes("#257480"), "expected Crane teal accent");
+		assert.ok(svg.includes("#257480"), "expected teal accent");
+		assert.ok(svg.includes("STONE"), "expected STONE brand mark");
+		assert.ok(!/\bcrane\b/i.test(svg), "OG SVG should not include Crane branding");
 		assert.ok(svg.includes("stonegate.me"), "expected stonegate.me footer");
 		assert.ok(svg.includes("01 May 2025"), "expected formatted date");
 		assert.ok(svg.includes("4 min read"), "expected reading time");

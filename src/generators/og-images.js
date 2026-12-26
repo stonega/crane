@@ -8,7 +8,7 @@ import { escapeXml } from "../utils/html.js";
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
-const OG_TEMPLATE_VERSION = "crane-og-v1";
+const OG_TEMPLATE_VERSION = "stone-og-v2";
 
 const TITLE_FONT_FAMILY =
 	"'Noto Sans CJK SC', 'Cantarell', 'Adwaita Sans', 'DejaVu Sans', sans-serif";
@@ -306,7 +306,7 @@ export function renderPostOgSvg(post, { siteHost } = {}) {
 		<!-- Warm parchment background -->
 		<rect x="0" y="0" width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="#E5E3D4" />
 
-		<!-- Subtle Crane ring watermark -->
+		<!-- Subtle ring watermark -->
 		<circle cx="1096" cy="336" r="184" fill="none" stroke="#257480" stroke-opacity="0.065" stroke-width="22" />
 
 		<!-- Top teal accent bar -->
@@ -319,9 +319,9 @@ export function renderPostOgSvg(post, { siteHost } = {}) {
 		<rect x="88" y="84" width="${badgeWidth}" height="42" rx="6" fill="#257480" fill-opacity="0.11" stroke="#257480" stroke-opacity="0.34" stroke-width="1.5" />
 		<text x="${88 + Math.round(badgeWidth / 2)}" y="111" text-anchor="middle" fill="#257480" font-family="${MONO_FONT_FAMILY}" font-size="${badgeFontSize}" font-weight="700" letter-spacing="${badgeLetterSpacing}">${escapeXml(badgeLabel)}</text>
 
-		<!-- Crane brand mark (top-right) -->
+		<!-- Site brand mark (top-right) -->
 		<circle cx="1008" cy="105" r="12" fill="none" stroke="#257480" stroke-width="3.2" />
-		<text x="1112" y="112" text-anchor="end" fill="#257480" font-family="${MONO_FONT_FAMILY}" font-size="20" font-weight="700" letter-spacing="3.2">CRANE</text>
+		<text x="1112" y="112" text-anchor="end" fill="#257480" font-family="${MONO_FONT_FAMILY}" font-size="20" font-weight="700" letter-spacing="3.2">STONE</text>
 
 		<!-- Post title -->
 		${titleSpans}

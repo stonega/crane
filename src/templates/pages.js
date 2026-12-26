@@ -100,7 +100,7 @@ function renderPostListGrouped(posts, { showFilters = false, allTags = [] } = {}
 }
 
 export function renderWritePage({ primaryPosts, tags, gallery, linkPreviews, devMode, url = "/write/" }) {
-	const inner = `<a href="/" class="text-stone">CRANE</a>
+	const inner = `<a href="/write/" class="text-stone">WRITING</a>
 <header class="page-intro">
 	<p class="page-intro__lead">${primaryPosts.length} articles on UI, developer tooling, and life. Most posts include both 中文 and English versions.</p>
 </header>
@@ -395,7 +395,7 @@ export function renderFeedPage({ gallery, linkPreviews, devMode }) {
 	const inner = `<a href="/feed/" class="text-stone">FEED</a>
 <section class="page-intro">
 	<h1 class="section-heading">Subscribe</h1>
-	<p>Follow new articles from Crane in your favorite feed reader.</p>
+	<p>Follow new articles from Stone in your favorite feed reader.</p>
 </section>
 
 <ul class="feed-list">
@@ -440,7 +440,7 @@ export function renderFeedPage({ gallery, linkPreviews, devMode }) {
 
 	return renderBaseLayout({
 		title: "Feed",
-		description: "Subscribe to Crane via Atom, RSS, or JSON Feed.",
+		description: "Subscribe to Stone via Atom, RSS, or JSON Feed.",
 		url: "/feed/",
 		bodyClass: "home-body",
 		content,
@@ -479,7 +479,7 @@ export function renderTagsPage({ tags, gallery, linkPreviews, devMode }) {
 
 	return renderBaseLayout({
 		title: "Tags",
-		description: "Browse all blog topics on Crane.",
+		description: "Browse all blog topics by Stone.",
 		url: "/tags/",
 		bodyClass: "home-body",
 		content,
@@ -507,7 +507,7 @@ ${renderPostListGrouped(tag.posts)}`;
 
 	return renderBaseLayout({
 		title: `Tagged '${tag.name}'`,
-		description: `Posts tagged ${tag.name} on Crane.`,
+		description: `Posts tagged ${tag.name} by Stone.`,
 		url: `/tags/${tag.slug}/`,
 		bodyClass: "home-body",
 		content,

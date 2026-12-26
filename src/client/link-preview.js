@@ -174,7 +174,6 @@ export function initLinkPreviews() {
 			? `<a class="link-preview__domain-link" ${linkAttrs}>${domainText}</a>`
 			: `<span>${domainText}</span>`;
 
-		const badge = data.type === "internal" ? `<span class="link-preview__badge">CRANE</span>` : "";
 		const titleText = escapeText(data.title || data.domain || "");
 		const titleHtml = href
 			? `<p class="link-preview__title"><a class="link-preview__link" ${linkAttrs}>${titleText}</a></p>`
@@ -199,7 +198,6 @@ export function initLinkPreviews() {
 	<div class="link-preview__source">
 		${faviconHtml}
 		${domainHtml}
-		${badge}
 	</div>
 	${titleHtml}
 	${descHtml}

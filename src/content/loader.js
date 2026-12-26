@@ -476,7 +476,7 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 			updatedIso,
 			year: date.getUTCFullYear(),
 			tags: data.tags,
-			primaryTag: data.tags[0] || "CRANE",
+			primaryTag: data.tags[0] || "WRITING",
 			description: cleanDescription,
 			cover: data.cover || null,
 			lang,

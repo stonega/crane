@@ -1330,6 +1330,8 @@ image-compare .ic-range {
 	line-height: 1.35;
 	color: var(--text-strong);
 	letter-spacing: 0.01em;
+	cursor: pointer;
+	touch-action: manipulation;
 }
 
 .app-tree__root-toggle {
@@ -1337,25 +1339,35 @@ image-compare .ic-range {
 	-webkit-appearance: none;
 	border: 0;
 	background: transparent;
-	padding: 0.12rem 0.42rem 0.12rem 0.22rem;
+	flex: 1 1 auto;
+	min-height: 2.35rem;
+	padding: 0.3rem 0.5rem 0.3rem 0.22rem;
 	margin-left: -0.22rem;
 	border-radius: 0.38rem;
 	font: inherit;
 	letter-spacing: inherit;
 	color: inherit;
 	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	flex-wrap: nowrap;
 	white-space: nowrap;
 	text-align: left;
 	transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.app-tree__root-toggle:hover,
 .app-tree__root-toggle:focus-visible {
 	background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
 	color: var(--accent);
+}
+
+@media (hover: hover) {
+	.app-tree__root-toggle:hover {
+		background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+		color: var(--accent);
+	}
 }
 
 .app-tree__branches {
@@ -1376,6 +1388,8 @@ image-compare .ic-range {
 
 .app-tree__row--dir {
 	align-items: center;
+	cursor: pointer;
+	touch-action: manipulation;
 }
 
 .app-tree__guide {
@@ -1396,6 +1410,7 @@ image-compare .ic-range {
 
 .app-branch__title {
 	margin: 0;
+	flex: 1 1 auto;
 	display: flex;
 	align-items: center;
 	font-family: var(--font-family-mono);
@@ -1413,25 +1428,35 @@ image-compare .ic-range {
 	-webkit-appearance: none;
 	border: 0;
 	background: transparent;
-	padding: 0.12rem 0.42rem 0.12rem 0.22rem;
+	width: 100%;
+	min-height: 2.35rem;
+	padding: 0.3rem 0.5rem 0.3rem 0.22rem;
 	margin-left: -0.22rem;
 	border-radius: 0.38rem;
 	font: inherit;
 	letter-spacing: inherit;
 	color: inherit;
 	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	flex-wrap: nowrap;
 	white-space: nowrap;
 	text-align: left;
 	transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.app-branch__toggle:hover,
 .app-branch__toggle:focus-visible {
 	background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
 	color: var(--accent);
+}
+
+@media (hover: hover) {
+	.app-branch__toggle:hover {
+		background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+		color: var(--accent);
+	}
 }
 
 .app-branch__meta {
@@ -1461,12 +1486,28 @@ image-compare .ic-range {
 	display: grid;
 	grid-template-rows: 1fr;
 	opacity: 1;
-	transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+	visibility: visible;
+	transition:
+		grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.18s ease,
+		visibility 0s linear 0s;
 }
 
 .app-branch.is-collapsed .app-branch__panel {
 	grid-template-rows: 0fr;
 	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.18s ease,
+		visibility 0s linear 0.22s;
+}
+
+@supports not (grid-template-rows: 0fr) {
+	.app-branch.is-collapsed .app-branch__panel {
+		display: none;
+	}
 }
 
 .app-branch__leaves {
@@ -1497,11 +1538,17 @@ image-compare .ic-range {
 	outline-offset: -1px;
 }
 
-.app-leaf:hover,
 .app-leaf:focus-visible,
 .app-tree__row--leaf.is-active .app-leaf {
 	background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
 	color: var(--accent);
+}
+
+@media (hover: hover) {
+	.app-leaf:hover {
+		background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
+		color: var(--accent);
+	}
 }
 
 .app-leaf--static {
@@ -1568,8 +1615,22 @@ image-compare .ic-range {
 		font-size: 0.9rem;
 	}
 
+	.app-tree__root-toggle {
+		flex: 0 1 auto;
+		min-height: 0;
+		padding: 0.12rem 0.42rem 0.12rem 0.22rem;
+		align-items: baseline;
+	}
+
 	.app-branch__title {
 		font-size: 0.87rem;
+	}
+
+	.app-branch__toggle {
+		width: auto;
+		min-height: 0;
+		padding: 0.12rem 0.42rem 0.12rem 0.22rem;
+		align-items: baseline;
 	}
 
 	.app-leaf {
@@ -1593,6 +1654,7 @@ image-compare .ic-range {
 /* Arsenal FC Cannon Calligram (Home Page) */
 .arsenal-cannon {
 	container-type: inline-size;
+	position: relative;
 	max-width: 100%;
 	overflow-x: clip;
 	margin: 0.85rem 0 1.85rem;
@@ -1603,13 +1665,29 @@ image-compare .ic-range {
 	margin: 0;
 	padding: 0;
 	font-family: var(--font-family-mono);
-	font-size: clamp(0.24rem, 1.16cqi, 0.46rem);
+	font-size: clamp(0.16rem, 1.08cqi, 0.46rem);
 	font-weight: 600;
 	line-height: 1;
 	letter-spacing: -0.02em;
 	color: var(--text);
 	white-space: pre;
 	user-select: text;
+	-webkit-text-size-adjust: none;
+	text-size-adjust: none;
+}
+
+.arsenal-cannon.is-scaled {
+	overflow: hidden;
+}
+
+.arsenal-cannon.is-scaled .arsenal-cannon__art {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: inline-block;
+	font-size: 16px;
+	transform-origin: top left;
+	transform: scale(var(--cannon-scale, 1));
 }
 
 .arsenal-cannon__chorus {

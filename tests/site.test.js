@@ -85,9 +85,25 @@ test("builds complete static site without Eleventy", async () => {
 
 test("fixes HTML metadata, bilingual alternates, link previews, and image-compare bugs", async () => {
 	const homeHtml = await readFile(path.join(outDir, "index.html"), "utf8");
+	assert.ok(homeHtml.includes('<title>Stone</title>'));
+	assert.ok(homeHtml.includes('property="og:site_name" content="Stone"'));
 	assert.ok(homeHtml.includes('<link rel="icon" type="image/x-icon" href="/favicon.ico">'));
 	assert.ok(!homeHtml.includes("Eleventy"));
 	assert.ok(homeHtml.includes('property="og:image" content="https://stonegate.me/img/og.png"'));
+
+	const writeHtml = await readFile(path.join(outDir, "write/index.html"), "utf8");
+	assert.ok(writeHtml.includes('<title>Writing · Stone</title>'));
+	assert.ok(writeHtml.includes('<a href="/write/" class="text-stone">WRITING</a>'));
+	assert.ok(!writeHtml.includes(">CRANE<"));
+
+	const feedHtml = await readFile(path.join(outDir, "feed/index.html"), "utf8");
+	assert.ok(feedHtml.includes('<title>Feed · Stone</title>'));
+	assert.ok(!feedHtml.includes("from Crane"));
+	assert.ok(!feedHtml.includes("Subscribe to Crane"));
+
+	const tagsHtml = await readFile(path.join(outDir, "tags/index.html"), "utf8");
+	assert.ok(tagsHtml.includes('<title>Tags · Stone</title>'));
+	assert.ok(!tagsHtml.includes("on Crane"));
 	assert.ok(homeHtml.includes('id="crane-link-previews"'));
 	assert.ok(homeHtml.includes('id="crane-duotone-light"'));
 	assert.ok(homeHtml.includes('class="home-page__gallery"'));

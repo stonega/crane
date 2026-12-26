@@ -95,7 +95,7 @@ async function fetchExternalPreview(url) {
 			signal: controller.signal,
 			redirect: "follow",
 			headers: {
-				"User-Agent": "Mozilla/5.0 (compatible; CranePreviewBot/1.0; +https://stonegate.me)",
+				"User-Agent": "Mozilla/5.0 (compatible; StonePreviewBot/1.0; +https://stonegate.me)",
 				Accept: "text/html,application/xhtml+xml",
 			},
 		});
@@ -202,28 +202,28 @@ export async function buildLinkPreviews(content, { refresh = false, skipNetwork 
 	registerInternal("/", {
 		type: "internal",
 		domain: "stonegate.me",
-		title: "Stone — Crane",
+		title: "Stone",
 		description: siteConfig.description,
 		meta: "Home",
 	});
 	registerInternal("/write/", {
 		type: "internal",
 		domain: "stonegate.me",
-		title: "Writing — Crane",
+		title: "Writing",
 		description: `${content.primaryPosts.length} articles on UI, tooling, and life.`,
 		meta: "Writing",
 	});
 	registerInternal("/harness/", {
 		type: "internal",
 		domain: "stonegate.me",
-		title: "Harness — Crane",
+		title: "Harness",
 		description: "AI tools and coding agents Stone uses every day.",
 		meta: `${(content.harness?.tools || []).length} tools`,
 	});
 	registerInternal("/feed/", {
 		type: "internal",
 		domain: "stonegate.me",
-		title: "Feed — Crane",
+		title: "Feed",
 		description: "Subscribe via Atom, RSS, or JSON Feed.",
 		meta: "Syndication",
 	});

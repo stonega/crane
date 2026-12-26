@@ -18,9 +18,12 @@ body.home-body {
 	z-index: 1;
 	background: linear-gradient(
 		180deg,
-		color-mix(in srgb, var(--bg) 90%, transparent) 0%,
-		color-mix(in srgb, var(--bg) 82%, transparent) 55%,
-		color-mix(in srgb, var(--bg) 90%, transparent) 100%
+		var(--bg) 0%,
+		color-mix(in srgb, var(--bg) 97%, transparent) 34%,
+		color-mix(in srgb, var(--bg) 86%, transparent) 46%,
+		color-mix(in srgb, var(--bg) 42%, transparent) 62%,
+		color-mix(in srgb, var(--bg) 8%, transparent) 80%,
+		transparent 100%
 	);
 	pointer-events: none;
 }

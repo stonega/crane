@@ -5,7 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 
 export const siteConfig = {
-	title: "Crane",
+	title: "Stone",
 	subtitle: "A UI builder.",
 	description: "I am a UI builder.",
 	url: "https://stonegate.me",
