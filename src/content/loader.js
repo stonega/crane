@@ -4,7 +4,7 @@ import { parseFrontmatter } from "../utils/frontmatter.js";
 import { z } from "zod";
 import { siteConfig } from "../config.js";
 import { estimateReadingTime, formatIsoDate, parseDate, parseOptionalDate } from "../utils/date.js";
-import { escapeAttr, escapeHtml, EXTERNAL_LINK_ICON, normalizePathname, stripHtml } from "../utils/html.js";
+import { escapeAttr, escapeHtml, normalizePathname, safeJsonForScript, stripHtml } from "../utils/html.js";
 import { slugifyAscii } from "../utils/slug.js";
 
 const postFrontmatterSchema = z.object({
@@ -189,12 +189,6 @@ export function attachBacklinks(posts, { siteUrl = siteConfig.url } = {}) {
 	return posts;
 }
 
-const GROUP_ICONS = {
-	gnome: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5" stroke-linecap="round"/></svg>`,
-	mobile: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.75" width="8" height="12.5" rx="1.75"/><path d="M7 11.75h2" stroke-linecap="round"/></svg>`,
-	web: `<svg class="app-group__glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2a9.5 9.5 0 0 1 0 12M8 2a9.5 9.5 0 0 0 0 12"/></svg>`,
-};
-
 async function renderAppMedia(srcPath, alt, imagePipeline, { className = "", lightbox = true } = {}) {
 	if (!srcPath) return "";
 	const localPath = imagePipeline.resolveLocalPath(srcPath, null);
@@ -211,57 +205,150 @@ async function renderAppMedia(srcPath, alt, imagePipeline, { className = "", lig
 	return imgTag;
 }
 
+async function resolveAppAssetSrc(srcPath, imagePipeline) {
+	if (!srcPath) return "";
+	const localPath = imagePipeline.resolveLocalPath(srcPath, null);
+	const processed = localPath ? await imagePipeline.processLocalImage(localPath) : null;
+	return processed?.webpSrc || processed?.src || srcPath;
+}
+
 async function renderAppsShowcase(appsData, imagePipeline) {
 	const groups = appsData?.groups || [];
 	if (!groups.length) return "";
 
-	const groupHtmlList = [];
-	for (const group of groups) {
-		const cards = [];
+	const branches = [];
 
-		for (const app of group.items || []) {
-			const titleHtml = app.url
-				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-card__title" data-preview-url="${escapeAttr(app.url)}">${escapeHtml(app.name)}${EXTERNAL_LINK_ICON}</a>`
-				: `<span class="app-card__title">${escapeHtml(app.name)}</span>`;
+	for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+		const group = groups[groupIndex];
+		const isLastGroup = groupIndex === groups.length - 1;
+		const items = group.items || [];
 
-			const isMuted = (app.meta || "").toLowerCase() === "private";
-			const metaHtml = app.meta
-				? `<span class="app-card__meta${isMuted ? " is-muted" : ""}">${escapeHtml(app.meta)}</span>`
-				: "";
+		const dirGuide = isLastGroup ? "└── " : "├── ";
+		const trunkGuide = isLastGroup ? "    " : "│   ";
+		const trunkAttr = isLastGroup ? "" : " data-guide-trunk";
+
+		const leafRows = [];
+		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+			const app = items[itemIndex];
+			const isLastItem = itemIndex === items.length - 1;
+			const leafId = `${group.id}-${itemIndex}`;
+			const branchGuide = isLastItem ? "└── " : "├── ";
 
 			const iconHtml = app.icon
-				? `<div class="app-card__icon">${await renderAppMedia(app.icon, `${app.name} icon`, imagePipeline, { lightbox: false })}</div>`
+				? `<span class="app-leaf__icon">${await renderAppMedia(app.icon, `${app.name} icon`, imagePipeline, { lightbox: false })}</span>`
 				: "";
 
-			const thumbHtml = app.image
-				? `<div class="app-card__thumb${app.transparent ? " is-transparent" : ""}" title="Preview screenshot">${await renderAppMedia(app.image, app.alt || app.name, imagePipeline, { lightbox: true })}</div>`
-				: "";
+			let domain = "";
+			if (app.url) {
+				try {
+					domain = new URL(app.url).hostname.replace(/^www\./, "");
+				} catch {
+					domain = "";
+				}
+			}
 
-			cards.push(`<article class="app-card app-card--row">
-	${iconHtml}
-	<div class="app-card__info">
-		<div class="app-card__head">
-			${titleHtml}
-			${metaHtml}
-		</div>
-		${app.description ? `<p class="app-card__desc">${escapeHtml(app.description)}</p>` : ""}
-	</div>
-	${thumbHtml}
-</article>`);
+			const previewData = {
+				type: "app",
+				domain: domain || group.label,
+				title: app.name,
+				description: app.description || "",
+				meta: app.meta || "",
+				image: app.image ? await resolveAppAssetSrc(app.image, imagePipeline) : "",
+				favicon: app.icon ? await resolveAppAssetSrc(app.icon, imagePipeline) : "",
+				transparent: Boolean(app.transparent),
+			};
+			const previewAttr = ` data-app-preview="${escapeAttr(JSON.stringify(previewData))}"`;
+			const leafContent = `${iconHtml}<span class="app-leaf__name">${escapeHtml(app.name)}</span>`;
+
+			const leafEl = app.url
+				? `<a href="${escapeAttr(app.url)}" target="_blank" rel="noopener noreferrer" class="app-leaf" data-leaf-id="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"${previewAttr}>${leafContent}</a>`
+				: `<span class="app-leaf app-leaf--static" tabindex="0" data-leaf-id="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"${previewAttr}>${leafContent}</span>`;
+
+			leafRows.push(
+				`<li class="app-tree__row app-tree__row--leaf" data-leaf-row="${escapeAttr(leafId)}" data-branch="${escapeAttr(group.id)}"><span class="app-tree__guide app-tree__guide--trunk"${trunkAttr} aria-hidden="true">${trunkGuide}</span><span class="app-tree__guide app-tree__guide--branch" data-guide-branch aria-hidden="true">${branchGuide}</span>${leafEl}</li>`
+			);
 		}
 
-		const glyph = GROUP_ICONS[group.id] || "";
-		groupHtmlList.push(`<section class="app-group app-group--${escapeAttr(group.id)}" aria-labelledby="apps-${escapeAttr(group.id)}">
-	<div class="app-group__header">
-		<h3 class="app-group__title" id="apps-${escapeAttr(group.id)}">${glyph}<span>${escapeHtml(group.label)}</span></h3>
-	</div>
-	<div class="app-list">
-		${cards.join("\n")}
+		branches.push(`<section class="app-branch app-branch--${escapeAttr(group.id)}" data-branch="${escapeAttr(group.id)}" aria-labelledby="apps-${escapeAttr(group.id)}">
+	<div class="app-tree__row app-tree__row--dir" data-branch-header="${escapeAttr(group.id)}"><span class="app-tree__guide app-tree__guide--dir" data-guide-dir aria-hidden="true">${dirGuide}</span><h3 class="app-branch__title" id="apps-${escapeAttr(group.id)}"><button type="button" class="app-branch__toggle" data-branch-toggle aria-expanded="true" aria-controls="apps-list-${escapeAttr(group.id)}"><span class="app-tree__dir-name">${escapeHtml(group.label)}</span><span class="app-tree__slash" aria-hidden="true">/</span><span class="app-branch__meta" aria-hidden="true">… ${items.length}</span></button></h3></div>
+	<div class="app-branch__panel" id="apps-list-${escapeAttr(group.id)}" data-branch-panel>
+		<ul class="app-branch__leaves">
+			${leafRows.join("\n\t\t\t")}
+		</ul>
 	</div>
 </section>`);
 	}
 
-	return `<div class="app-showcase">${groupHtmlList.join("\n")}</div>`;
+	return `<div class="app-tree" data-app-tree>
+	<div class="app-tree__root"><button type="button" class="app-tree__root-toggle" data-tree-toggle-all aria-expanded="true" aria-label="Collapse all app directories"><span class="app-tree__dir-name">apps</span><span class="app-tree__slash" aria-hidden="true">/</span></button></div>
+	<div class="app-tree__branches">
+		${branches.join("\n\t\t")}
+	</div>
+</div>`;
+}
+
+function formatPodcastDuration(seconds) {
+	const total = Math.max(0, Math.floor(Number(seconds) || 0));
+	const h = Math.floor(total / 3600);
+	const m = Math.floor((total % 3600) / 60);
+	const s = total % 60;
+	const pad = (n) => String(n).padStart(2, "0");
+	return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function renderLushuPlayer(lushuData) {
+	const episodes = Array.isArray(lushuData?.episodes) ? lushuData.episodes : [];
+	if (!episodes.length) return "";
+
+	const initial = episodes[0];
+	const cover = lushuData.cover || "/img/lushu-cover.webp";
+	const durationSec = Math.max(1, Number(initial.s) || 0);
+	const durationText = formatPodcastDuration(initial.s);
+	const epLabel = `EP.${initial.n}`;
+	const dateText = initial.d || "";
+
+	return `<div class="lushu-player" data-lushu-player data-state="idle">
+	<div class="lushu-player__main">
+		<button type="button" class="lushu-player__cover-btn" data-lushu-toggle aria-label="播放《路书》节目">
+			<img class="lushu-player__cover" src="${escapeAttr(cover)}" alt="路书播客封面" width="56" height="56" loading="lazy" decoding="async">
+			<span class="lushu-player__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+		</button>
+		<div class="lushu-player__meta">
+			<div class="lushu-player__eyebrow">
+				<span class="lushu-player__ep" data-lushu-ep>${escapeHtml(epLabel)}</span>
+				<span class="lushu-player__dot" aria-hidden="true">·</span>
+				<time class="lushu-player__date" data-lushu-date datetime="${escapeAttr(dateText)}">${escapeHtml(dateText)}</time>
+				<span class="lushu-player__count" aria-hidden="true">${episodes.length} 期</span>
+			</div>
+			<p class="lushu-player__title" data-lushu-title>${escapeHtml(initial.t)}</p>
+		</div>
+		<button type="button" class="lushu-player__play" data-lushu-toggle aria-label="播放" aria-pressed="false">
+			<svg class="lushu-player__icon lushu-player__icon--play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.25 2.75a.75.75 0 0 1 1.13-.65l8.5 5.25a.75.75 0 0 1 0 1.3l-8.5 5.25a.75.75 0 0 1-1.13-.65v-10.5Z"/></svg>
+			<svg class="lushu-player__icon lushu-player__icon--pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="0.9"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="0.9"/></svg>
+			<svg class="lushu-player__icon lushu-player__icon--loading" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke-opacity="0.28"/><path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" stroke-linecap="round"/></svg>
+		</button>
+	</div>
+	<div class="lushu-player__transport">
+		<input type="range" class="lushu-player__seek" data-lushu-seek min="0" max="${durationSec}" value="0" step="1" aria-label="播放进度">
+		<div class="lushu-player__footer">
+			<span class="lushu-player__time">
+				<span data-lushu-current>00:00</span>
+				<span class="lushu-player__time-sep">/</span>
+				<span data-lushu-duration>${escapeHtml(durationText)}</span>
+			</span>
+			<span class="lushu-player__status" data-lushu-status aria-live="polite"></span>
+			<div class="lushu-player__tools">
+				<button type="button" class="lushu-player__tool" data-lushu-rate aria-label="切换播放倍速" title="倍速">1×</button>
+				<button type="button" class="lushu-player__tool lushu-player__shuffle" data-lushu-shuffle aria-label="随机换一期节目" title="随机换一期">
+					<svg class="lushu-player__shuffle-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h2.4c1.3 0 2.2.8 3 2l1.2 1.8c.8 1.2 1.7 2 3 2H14"/><path d="M12.2 8.5 14 10.3l-1.8 1.8"/><path d="M2 11.5h2.4c1.3 0 2.2-.8 3-2l1.2-1.8c.8-1.2 1.7-2 3-2H14"/><path d="M12.2 3.9 14 5.7l-1.8 1.8"/></svg>
+					<span>换一期</span>
+				</button>
+			</div>
+		</div>
+	</div>
+	<audio preload="none" data-lushu-audio></audio>
+	<script type="application/json" data-lushu-data>${safeJsonForScript(lushuData)}</script>
+</div>`;
 }
 
 export async function loadAllContent(markdownRenderer, { includeDrafts = false } = {}) {
@@ -269,13 +356,21 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 	const homeFile = path.join(siteConfig.paths.contentDir, "index.md");
 	const harnessFile = path.join(siteConfig.paths.dataDir, "harness.json");
 	const appsFile = path.join(siteConfig.paths.dataDir, "apps.json");
+	const lushuFile = path.join(siteConfig.paths.dataDir, "lushu.json");
 
-	// 1. Load Home content & Apps Showcase
+	// 1. Load Home content, Apps Showcase & Lushu Player
 	let appsData = { groups: [] };
 	try {
 		appsData = JSON.parse(await readFile(appsFile, "utf8"));
 	} catch {
 		// Apps data optional.
+	}
+
+	let lushuData = null;
+	try {
+		lushuData = JSON.parse(await readFile(lushuFile, "utf8"));
+	} catch {
+		// Lushu data optional.
 	}
 
 	const homeRaw = await readFile(homeFile, "utf8");
@@ -286,7 +381,10 @@ export async function loadAllContent(markdownRenderer, { includeDrafts = false }
 		enableLightbox: true,
 	});
 	const appsHtml = await renderAppsShowcase(appsData, markdownRenderer.imagePipeline);
-	const homeHtml = homeRendered.html.replace("<!--APPS-->", appsHtml);
+	const lushuHtml = renderLushuPlayer(lushuData);
+	const homeHtml = homeRendered.html
+		.replace("<!--APPS-->", appsHtml)
+		.replace("<!--LUSHU_PLAYER-->", lushuHtml);
 	const home = {
 		title: homeParsed.data.title || siteConfig.title,
 		description: homeParsed.data.description || siteConfig.description,

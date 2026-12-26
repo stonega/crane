@@ -51,6 +51,9 @@ test("builds complete static site without Eleventy", async () => {
 		"_headers",
 		`assets/${stats.styleFileName}`,
 		"assets/app.js",
+		"assets/app-tree.js",
+		"assets/lushu-player.js",
+		"img/lushu-cover.webp",
 		"assets/search-index.json",
 	];
 
@@ -88,6 +91,14 @@ test("fixes HTML metadata, bilingual alternates, link previews, and image-compar
 	assert.ok(homeHtml.includes('id="crane-link-previews"'));
 	assert.ok(homeHtml.includes('id="crane-duotone-light"'));
 	assert.ok(homeHtml.includes('class="home-page__gallery"'));
+	assert.ok(homeHtml.includes('class="app-tree" data-app-tree'));
+	assert.ok(homeHtml.includes('class="lushu-player" data-lushu-player'));
+	assert.ok(homeHtml.includes("data-lushu-data"));
+	assert.ok(homeHtml.includes("/img/lushu-cover.webp"));
+	assert.ok(homeHtml.includes("Desktop Apps"));
+	assert.ok(homeHtml.includes("Desktop Extensions"));
+	assert.ok(homeHtml.includes("Web Apps"));
+	assert.ok(homeHtml.includes("Mobile Apps"));
 	assert.ok(!homeHtml.includes('href=""'));
 
 	const kittyHtml = await readFile(path.join(outDir, "posts/kitty-codex-workflow/index.html"), "utf8");

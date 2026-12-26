@@ -9,7 +9,7 @@ description: Hey, I am Stone.
 
 ## 👋
 
-Hey, I am **Stone**.
+Hey, I am **Stone**. Find me on [GitHub](https://github.com/stonega) and [X](https://x.com/shimenmen), or reach out via [email](mailto:xijieyin@gmail.com).
 
 ## ✍️
 
@@ -63,10 +63,4 @@ Love rockets and cranes
 
 行万里路，读万卷书。《路书》是一档讨论艺术和历史的播客节目。（已停止更新）
 
-## 🤙
-
-[GitHub](https://github.com/stonega)
-
-[X](https://x.com/shimenmen)
-
-[Email](mailto:xijieyin@gmail.com)
+<!--LUSHU_PLAYER-->

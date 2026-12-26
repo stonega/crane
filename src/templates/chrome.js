@@ -37,12 +37,11 @@ export function renderSiteChrome(currentUrl = "/") {
 			<button type="button" data-theme-toggle class="chrome-btn" aria-label="Toggle color theme" title="Toggle color theme">
 				<span data-theme-icon aria-hidden="true">🌙</span>
 			</button>
-			<button type="button" data-open-search class="chrome-btn chrome-btn--search" aria-label="Search site (Ctrl+K or Cmd+K)" title="Search (⌘K)">
-				<span>SEARCH</span>
-				<kbd>⌘K</kbd>
-			</button>
 		</div>
-		<p class="site-footer__credit">Handcrafted by <a href="/">${escapeHtml(siteConfig.author.name)}</a> · <a href="/feed/feed.xml">Atom</a></p>
+		<button type="button" data-open-search class="chrome-btn chrome-btn--search" aria-label="Search site (Ctrl+K or Cmd+K)" title="Search (⌘K)">
+			<span>SEARCH</span>
+			<kbd>⌘K</kbd>
+		</button>
 	</footer>
 </nav>`;
 }

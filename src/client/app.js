@@ -1,5 +1,7 @@
+import { initAppTree } from "./app-tree.js";
 import { initCommandPalette } from "./command-palette.js";
 import { initLinkPreviews } from "./link-preview.js";
+import { initLushuPlayer } from "./lushu-player.js";
 import {
 	initCopyButtons,
 	initImageCompare,
@@ -14,6 +16,8 @@ import { initTheme } from "./theme.js";
 function boot() {
 	initImageCompare();
 	initTheme();
+	initAppTree();
+	initLushuPlayer();
 	initLinkPreviews();
 	initCopyButtons();
 	initReadingProgress();

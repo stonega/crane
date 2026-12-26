@@ -1,9 +1,9 @@
 {
   "groups": [
     {
-      "id": "gnome",
-      "layout": "list",
-      "label": "GNOME",
+      "id": "desktop",
+      "side": "left",
+      "label": "Desktop Apps",
       "items": [
         {
           "name": "Cusco",
@@ -38,7 +38,14 @@
           "meta": "GTK 4 · CEF",
           "icon": "/img/apps/mini-browser.svg",
           "description": "A compact native GNOME browser with audio and video layouts."
-        },
+        }
+      ]
+    },
+    {
+      "id": "extensions",
+      "side": "left",
+      "label": "Desktop Extensions",
+      "items": [
         {
           "name": "Codex Usage Indicator",
           "url": "https://github.com/stonega/codex-usage-indicator",
@@ -57,7 +64,7 @@
     },
     {
       "id": "mobile",
-      "layout": "list",
+      "side": "right",
       "label": "Mobile Apps",
       "items": [
         {
@@ -102,8 +109,8 @@
     },
     {
       "id": "web",
-      "layout": "list",
-      "label": "Web",
+      "side": "right",
+      "label": "Web Apps",
       "items": [
         {
           "name": "Telo",

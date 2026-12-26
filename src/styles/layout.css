@@ -223,21 +223,6 @@ body.home-body {
 	gap: 0.5rem;
 }
 
-.site-footer__credit {
-	margin: 0;
-}
-
-.site-footer__credit a {
-	color: var(--text);
-	text-decoration: none;
-	border-bottom: 1px solid var(--border-strong);
-}
-
-.site-footer__credit a:hover {
-	color: var(--accent);
-	border-color: var(--accent);
-}
-
 .chrome-btn {
 	display: inline-flex;
 	align-items: center;
