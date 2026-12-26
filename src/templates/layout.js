@@ -3,9 +3,14 @@ import { absoluteUrl, escapeAttr, escapeHtml, normalizePathname, safeJsonForScri
 import { renderSiteChrome } from "./chrome.js";
 
 let defaultStyleHref = "/assets/style.css";
+let defaultScriptHref = "/assets/app.js";
 
 export function setDefaultStyleHref(href) {
 	defaultStyleHref = href || "/assets/style.css";
+}
+
+export function setDefaultScriptHref(href) {
+	defaultScriptHref = href || "/assets/app.js";
 }
 
 export function renderBaseLayout({
@@ -27,6 +32,7 @@ export function renderBaseLayout({
 	devMode = false,
 	hasGallery = false,
 	styleHref = defaultStyleHref,
+	scriptHref = defaultScriptHref,
 }) {
 	const pageTitle = title ? (title === siteConfig.title ? title : `${title} · ${siteConfig.title}`) : siteConfig.title;
 	const pageDescription = description || siteConfig.description;
@@ -151,7 +157,7 @@ export function renderBaseLayout({
 	<div id="crane-link-preview" class="link-preview" role="tooltip" hidden></div>
 
 	${previewDataTag}
-	<script type="module" src="/assets/app.js"></script>
+	<script type="module" src="${escapeAttr(scriptHref)}"></script>
 	${devReloadTag}
 </body>
 </html>`;

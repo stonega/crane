@@ -27,6 +27,8 @@ test("builds complete static site without Eleventy", async () => {
 
 	assert.match(stats.styleFileName, /^style\.[0-9a-f]{10}\.css$/);
 	assert.ok(stats.styleBytes < stats.styleRawBytes, "expected minified CSS to be smaller than raw CSS");
+	assert.match(stats.scriptDir, /^js\.[0-9a-f]{10}$/);
+	assert.equal(stats.scriptHref, `/assets/${stats.scriptDir}/app.js`);
 
 	const requiredFiles = [
 		"index.html",
@@ -50,9 +52,9 @@ test("builds complete static site without Eleventy", async () => {
 		"sh",
 		"_headers",
 		`assets/${stats.styleFileName}`,
-		"assets/app.js",
-		"assets/app-tree.js",
-		"assets/lushu-player.js",
+		`assets/${stats.scriptDir}/app.js`,
+		`assets/${stats.scriptDir}/app-tree.js`,
+		`assets/${stats.scriptDir}/lushu-player.js`,
 		"img/lushu-cover.webp",
 		"assets/search-index.json",
 	];
@@ -60,11 +62,16 @@ test("builds complete static site without Eleventy", async () => {
 	for (const rel of requiredFiles) {
 		assert.equal(await fileExists(rel), true, `missing expected output file: ${rel}`);
 	}
+	assert.equal(await fileExists("assets/app.js"), false, "production build must not emit unhashed assets/app.js");
 
 	const homeHtml = await readFile(path.join(outDir, "index.html"), "utf8");
 	assert.ok(
 		homeHtml.includes(`<link rel="stylesheet" href="${stats.styleHref}">`),
 		`expected index.html to reference ${stats.styleHref}`
+	);
+	assert.ok(
+		homeHtml.includes(`<script type="module" src="${stats.scriptHref}"></script>`),
+		`expected index.html to reference ${stats.scriptHref}`
 	);
 
 	const bundledCss = await readFile(path.join(outDir, "assets", stats.styleFileName), "utf8");
@@ -238,15 +245,18 @@ test("renderPostPage omits edited time when updated matches or precedes date", (
 	assert.ok(!html.includes('"dateModified"'));
 });
 
-test("dev mode emits unminified assets/style.css without hash", async () => {
+test("dev mode emits unminified assets/style.css and unhashed assets/app.js", async () => {
 	const tmpDir = await mkdtemp(path.join(os.tmpdir(), "crane-dev-test-"));
 	try {
 		const stats = await buildSite({ outDir: tmpDir, devMode: true, skipNetworkPreviews: true });
 		assert.equal(stats.styleFileName, "style.css");
 		assert.equal(stats.styleHref, "/assets/style.css");
 		assert.equal(stats.styleBytes, stats.styleRawBytes);
+		assert.equal(stats.scriptDir, "");
+		assert.equal(stats.scriptHref, "/assets/app.js");
 		const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
 		assert.ok(html.includes('<link rel="stylesheet" href="/assets/style.css">'));
+		assert.ok(html.includes('<script type="module" src="/assets/app.js"></script>'));
 		const css = await readFile(path.join(tmpDir, "assets", "style.css"), "utf8");
 		assert.ok(css.includes("/* tokens.css */"));
 	} finally {

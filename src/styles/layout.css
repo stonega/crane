@@ -15,6 +15,9 @@ body.home-body {
 	content: "";
 	position: fixed;
 	inset: 0;
+	height: 100vh;
+	height: 100lvh;
+	min-height: 100%;
 	z-index: 1;
 	background: linear-gradient(
 		180deg,
@@ -53,21 +56,26 @@ body.home-body {
 .home-page__gallery {
 	position: fixed;
 	inset: 0;
+	height: 100vh;
+	height: 100lvh;
+	min-height: 100%;
 	z-index: 0;
 	overflow: hidden;
 	pointer-events: none;
 }
 
 .home-page__gallery-sticky {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 }
 
 .photo-gallery__item {
-	position: relative;
+	position: absolute;
+	inset: 0;
 	width: 100%;
-	height: 100vh;
-	height: 100svh;
+	height: 100%;
 	margin: 0;
 	overflow: clip;
 	background: var(--bg);
