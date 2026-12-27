@@ -154,6 +154,13 @@ export function renderBaseLayout({
 		</figure>
 	</dialog>
 
+	<dialog id="crane-app-dialog" class="app-dialog" aria-label="App details">
+		<div class="app-dialog__panel">
+			<button type="button" class="app-dialog__close" data-close-app-dialog aria-label="Close app details">×</button>
+			<div class="app-dialog__content" id="crane-app-dialog-content"></div>
+		</div>
+	</dialog>
+
 	<div id="crane-link-preview" class="link-preview" role="tooltip" hidden></div>
 
 	${previewDataTag}

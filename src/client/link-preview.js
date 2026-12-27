@@ -21,7 +21,7 @@ function renderAppLinkIcon(kind = "web") {
 	return APP_LINK_ICONS[String(kind).toLowerCase()] || APP_LINK_ICONS.web;
 }
 
-function renderAppCard(data) {
+function renderAppCard(data, anchor = null) {
 	const mediaClass = data.transparent ? "app-card__media is-transparent" : "app-card__media";
 	const mediaHtml = data.image
 		? `<div class="${mediaClass}"><img src="${escapeText(data.image)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.app-card__media')?.remove()"></div>`
@@ -47,6 +47,18 @@ function renderAppCard(data) {
 					item.label.trim()
 			)
 		: [];
+
+	if (!validLinks.length && anchor?.tagName === "A") {
+		const fallbackHref = (anchor.getAttribute("href") || "").trim();
+		if (/^(https?:\/\/|\/)/i.test(fallbackHref)) {
+			const isGithub = /^https?:\/\/(www\.)?github\.com(\/|$)/i.test(fallbackHref);
+			validLinks.push({
+				label: isGithub ? "GitHub" : "Website",
+				kind: isGithub ? "github" : "web",
+				url: fallbackHref,
+			});
+		}
+	}
 
 	const linksHtml = validLinks.length
 		? `<div class="app-card__links">${validLinks
@@ -74,7 +86,9 @@ function renderAppCard(data) {
 export function initLinkPreviews() {
 	const dataEl = document.getElementById("crane-link-previews");
 	const card = document.getElementById("crane-link-preview");
-	if (!card) return;
+	const appDialog = document.getElementById("crane-app-dialog");
+	const appDialogContent = document.getElementById("crane-app-dialog-content");
+	if (!card && !appDialog) return;
 
 	let previews = {};
 	if (dataEl) {
@@ -88,9 +102,86 @@ export function initLinkPreviews() {
 	const appPreviewTargets = [...document.querySelectorAll("[data-app-preview]")];
 	if (!Object.keys(previews).length && !appPreviewTargets.length) return;
 
-	// Disable hover popovers on coarse touch-only pointers to avoid blocking tap navigation.
-	const isCoarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-	if (isCoarsePointer) return;
+	const resolvePreviewData = (anchor) => {
+		const inlineJson = anchor.getAttribute("data-app-preview");
+		if (inlineJson) {
+			try {
+				return JSON.parse(inlineJson);
+			} catch {
+				// Fall through to URL preview lookup.
+			}
+		}
+		const url = anchor.getAttribute("data-preview-url");
+		return url ? previews[url] : null;
+	};
+
+	const isCoarsePointer = () => window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+	let hideHoverNow = () => {};
+
+	// Mobile & touch tap-to-open App Card modal for [data-app-preview] items.
+	if (appPreviewTargets.length && appDialog instanceof HTMLDialogElement && appDialogContent) {
+		const closeAppDialog = () => {
+			if (appDialog.open) appDialog.close();
+		};
+
+		const openAppDialog = (anchor) => {
+			const data = resolvePreviewData(anchor);
+			if (!data) return;
+
+			hideHoverNow();
+			appDialog.setAttribute("aria-label", data.title ? `${data.title} details` : "App details");
+			appDialogContent.innerHTML = renderAppCard(data, anchor);
+			appDialogContent.classList.toggle("has-media", Boolean(data.image));
+			if (!appDialog.open) {
+				appDialog.showModal();
+			}
+		};
+
+		appDialog.querySelector("[data-close-app-dialog]")?.addEventListener("click", closeAppDialog);
+		appDialog.addEventListener("click", (event) => {
+			if (event.target === appDialog) closeAppDialog();
+		});
+
+		for (const target of appPreviewTargets) {
+			let lastPointerType = "";
+
+			target.addEventListener(
+				"pointerdown",
+				(event) => {
+					lastPointerType = event.pointerType || "";
+				},
+				{ passive: true }
+			);
+
+			target.addEventListener("click", (event) => {
+				const isTouchInteraction =
+					isCoarsePointer() || lastPointerType === "touch" || lastPointerType === "pen";
+				lastPointerType = "";
+
+				const isStaticTarget = target.tagName !== "A";
+				if (!isTouchInteraction && !isStaticTarget) return;
+				if (!isStaticTarget && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) {
+					return;
+				}
+
+				event.preventDefault();
+				openAppDialog(target);
+			});
+
+			if (target.tagName !== "A") {
+				target.addEventListener("keydown", (event) => {
+					if (event.key === "Enter" || event.key === " ") {
+						event.preventDefault();
+						openAppDialog(target);
+					}
+				});
+			}
+		}
+	}
+
+	// Disable hover popovers on coarse touch-only pointers to avoid blocking tap navigation on normal links.
+	if (!card || isCoarsePointer()) return;
 
 	let activeAnchor = null;
 	let showTimer = null;
@@ -143,7 +234,7 @@ export function initLinkPreviews() {
 		card.classList.toggle("link-preview--app", isAppCard);
 
 		if (isAppCard) {
-			card.innerHTML = renderAppCard(data);
+			card.innerHTML = renderAppCard(data, anchor);
 			return;
 		}
 
@@ -205,19 +296,6 @@ export function initLinkPreviews() {
 </div>`;
 	};
 
-	const resolvePreviewData = (anchor) => {
-		const inlineJson = anchor.getAttribute("data-app-preview");
-		if (inlineJson) {
-			try {
-				return JSON.parse(inlineJson);
-			} catch {
-				// Fall through to URL preview lookup.
-			}
-		}
-		const url = anchor.getAttribute("data-preview-url");
-		return url ? previews[url] : null;
-	};
-
 	const showFor = (anchor) => {
 		const data = resolvePreviewData(anchor);
 		if (!data) return;
@@ -235,6 +313,7 @@ export function initLinkPreviews() {
 	};
 
 	const hideNow = () => {
+		clearTimers();
 		activeAnchor = null;
 		card.classList.remove("is-visible");
 		fadeTimer = setTimeout(() => {
@@ -244,6 +323,7 @@ export function initLinkPreviews() {
 			}
 		}, 160);
 	};
+	hideHoverNow = hideNow;
 
 	const scheduleHide = (delay = 190) => {
 		if (hideTimer) clearTimeout(hideTimer);

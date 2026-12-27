@@ -112,6 +112,7 @@ test("fixes HTML metadata, bilingual alternates, link previews, and image-compar
 	assert.ok(tagsHtml.includes('<title>Tags · Stone</title>'));
 	assert.ok(!tagsHtml.includes("on Crane"));
 	assert.ok(homeHtml.includes('id="crane-link-previews"'));
+	assert.ok(homeHtml.includes('id="crane-app-dialog"'));
 	assert.ok(homeHtml.includes('id="crane-duotone-light"'));
 	assert.ok(homeHtml.includes('class="home-page__gallery"'));
 	assert.ok(homeHtml.includes('class="app-tree" data-app-tree'));
